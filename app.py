@@ -143,7 +143,6 @@ def ensure_db():
     cur.execute("SELECT value FROM app_meta WHERE key = 'seed_v5'")
     seeded = cur.fetchone()
     if not seeded:
-        # Убираем старые записи, которые ошибочно попали в 1 год 2 четверть
         cur.execute("DELETE FROM student_grades_v2 WHERE year = 1 AND quarter = 2")
         for student, rows in SEED_STUDENTS.items():
             for subj, g100, g5, st in rows:
@@ -330,7 +329,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
   .btn-sm { padding: 8px 12px; font-size: 13px; }
   .ok { color: #4ade80; margin-top: 10px; }
 
-  /* ================= СНЕЖНАЯ ПОЛЯНА И ОВЕЧКА ================= */
+  /* ================= СНЕЖНАЯ ПОЛЯНА И КОЗОЧКА ================= */
   .meadow {
     position: fixed;
     left: 0;
@@ -373,10 +372,10 @@ HTML_PAGE = r"""<!DOCTYPE html>
 
   #sheepActor {
     position: absolute;
-    bottom: 20px;
+    bottom: 18px;
     left: 120px;
     width: 175px;
-    height: 165px;
+    height: 168px;
     pointer-events: auto;
     cursor: pointer;
     will-change: transform;
@@ -400,12 +399,12 @@ HTML_PAGE = r"""<!DOCTYPE html>
   .state-sit .leg-back-l, .state-sit .leg-back-r { opacity: 0; }
   .state-sit .leg-front-l, .state-sit .leg-front-r { transform: translateY(-8px) scaleY(0.7); }
 
-  .state-lie .sheep-rig { transform: translateY(30px) scaleY(0.74) scaleX(1.16); }
+  .state-lie .sheep-rig { transform: translateY(28px) scaleY(0.76) scaleX(1.14); }
   .state-lie .leg-back-l, .state-lie .leg-back-r,
   .state-lie .leg-front-l, .state-lie .leg-front-r { opacity: 0; }
 
   .state-sleep .sheep-rig {
-    transform: translateY(32px) scaleY(0.72) scaleX(1.18);
+    transform: translateY(30px) scaleY(0.74) scaleX(1.16);
     animation: breathe 2.4s ease-in-out infinite;
   }
   .state-sleep .leg-back-l, .state-sleep .leg-back-r,
@@ -426,8 +425,8 @@ HTML_PAGE = r"""<!DOCTYPE html>
   .state-run .leg-back-r { animation: legStepFast 0.22s infinite; }
 
   @keyframes breathe {
-    0%, 100% { transform: translateY(32px) scaleY(0.72) scaleX(1.18); }
-    50% { transform: translateY(30px) scaleY(0.76) scaleX(1.15); }
+    0%, 100% { transform: translateY(30px) scaleY(0.74) scaleX(1.16); }
+    50% { transform: translateY(28px) scaleY(0.78) scaleX(1.13); }
   }
   @keyframes walkBob {
     0%, 100% { transform: translateY(0) rotate(-1.5deg); }
@@ -444,12 +443,12 @@ HTML_PAGE = r"""<!DOCTYPE html>
     100% { transform: translateY(0) scaleY(1) scaleX(1); }
   }
   @keyframes legStep {
-    0%, 100% { transform: rotate(-12deg); }
-    50% { transform: rotate(12deg); }
+    0%, 100% { transform: rotate(-10deg); }
+    50% { transform: rotate(10deg); }
   }
   @keyframes legStepFast {
-    0%, 100% { transform: rotate(-22deg); }
-    50% { transform: rotate(22deg); }
+    0%, 100% { transform: rotate(-20deg); }
+    50% { transform: rotate(20deg); }
   }
 
   .eyes-happy, .eyes-sleepy { opacity: 0; }
@@ -460,8 +459,8 @@ HTML_PAGE = r"""<!DOCTYPE html>
 
   .zzz {
     position: absolute;
-    top: -2px;
-    right: 16px;
+    top: -4px;
+    right: 22px;
     font-weight: 800;
     color: #fff;
     text-shadow: 0 1px 4px #3b5998;
@@ -561,109 +560,142 @@ HTML_PAGE = r"""<!DOCTYPE html>
   <div class="snow-sparkle" style="left:68%;bottom:64px;"></div>
   <div class="snow-sparkle" style="left:85%;bottom:44px;"></div>
 
-  <div id="sheepActor" title="Нажми на овечку!">
+  <div id="sheepActor" title="Нажми на козочку!">
     <div class="sheep-dir" id="sheepDir">
       <div class="sheep-rig" id="sheepRig">
         <div class="zzz"><span>z</span><span>z</span><span>Z</span></div>
 
+        <!-- Милая козочка по референсу + новогодняя шапка -->
         <svg viewBox="0 0 220 215" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
           <defs>
-            <radialGradient id="eyeGrad" cx="50%" cy="32%" r="68%">
-              <stop offset="0%" stop-color="#2c1919"/>
-              <stop offset="52%" stop-color="#5c2c24"/>
-              <stop offset="100%" stop-color="#ffaa5c"/>
-            </radialGradient>
-            <linearGradient id="hornGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="#ffe5c4"/>
-              <stop offset="55%" stop-color="#f9c58e"/>
-              <stop offset="100%" stop-color="#eea467"/>
+            <linearGradient id="goatFur" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#fff9eb"/>
+              <stop offset="65%" stop-color="#fdf0d4"/>
+              <stop offset="100%" stop-color="#f6e0b8"/>
             </linearGradient>
-            <radialGradient id="woolGrad" cx="50%" cy="35%" r="70%">
-              <stop offset="0%" stop-color="#fffdf9"/>
-              <stop offset="70%" stop-color="#fdf0e2"/>
-              <stop offset="100%" stop-color="#f6d8be"/>
-            </radialGradient>
+            <linearGradient id="hornGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#cca17d"/>
+              <stop offset="100%" stop-color="#a87d5b"/>
+            </linearGradient>
             <linearGradient id="hatGrad" x1="0%" y1="0%" x2="100%" y2="100%">
               <stop offset="0%" stop-color="#ef233c"/>
               <stop offset="100%" stop-color="#b51226"/>
             </linearGradient>
           </defs>
 
-          <g class="leg-back-l" style="transform-origin: 76px 176px;">
-            <path d="M64 168 Q64 192 76 192 Q88 192 88 168 Z" fill="#f7b482"/>
-            <ellipse cx="76" cy="190" rx="11" ry="4.5" fill="#e58f57"/>
+          <!-- Задние ножки -->
+          <g class="leg-back-l" style="transform-origin: 82px 168px;">
+            <path d="M72 162 L72 188 Q72 194 80 194 Q88 194 88 188 L88 162 Z"
+                  fill="url(#goatFur)" stroke="#947053" stroke-width="3.6" stroke-linejoin="round"/>
+            <path d="M73 183 Q80 181 87 183 L87 189 Q87 194 80 194 Q73 194 73 189 Z" fill="#b38867"/>
           </g>
-          <g class="leg-back-r" style="transform-origin: 144px 176px;">
-            <path d="M132 168 Q132 192 144 192 Q156 192 156 168 Z" fill="#f7b482"/>
-            <ellipse cx="144" cy="190" rx="11" ry="4.5" fill="#e58f57"/>
+          <g class="leg-back-r" style="transform-origin: 146px 162px;">
+            <path d="M136 156 L136 182 Q136 188 144 188 Q152 188 152 182 L152 156 Z"
+                  fill="#f7e3be" stroke="#947053" stroke-width="3.6" stroke-linejoin="round"/>
+            <path d="M137 177 Q144 175 151 177 L151 183 Q151 188 144 188 Q137 188 137 183 Z" fill="#a67c5b"/>
           </g>
 
+          <!-- Хвостик-торчок -->
           <g>
-            <circle cx="110" cy="132" r="68" fill="url(#woolGrad)" stroke="#ecd2b9" stroke-width="1.5"/>
-            <circle cx="52" cy="126" r="38" fill="url(#woolGrad)" stroke="#ecd2b9" stroke-width="1.2"/>
-            <circle cx="168" cy="126" r="38" fill="url(#woolGrad)" stroke="#ecd2b9" stroke-width="1.2"/>
-            <circle cx="64" cy="164" r="30" fill="url(#woolGrad)"/>
-            <circle cx="156" cy="164" r="30" fill="url(#woolGrad)"/>
-            <circle cx="110" cy="168" r="34" fill="url(#woolGrad)"/>
-            <circle cx="110" cy="108" r="56" fill="url(#woolGrad)"/>
+            <path d="M168 122 Q186 112 190 92 Q202 98 198 116 Q194 130 180 136 Z"
+                  fill="url(#goatFur)" stroke="#947053" stroke-width="3.6" stroke-linejoin="round"/>
           </g>
 
+          <!-- Тело козочки -->
+          <path d="M68 122 Q74 98 112 98 Q158 100 170 126 Q176 154 156 168 Q122 176 86 168 Q58 156 68 122 Z"
+                fill="url(#goatFur)" stroke="#947053" stroke-width="3.8"/>
+
+          <!-- Пушистая шёрстка на грудке -->
+          <path d="M82 138 Q88 146 96 142 M92 150 Q100 158 110 153 M114 144 Q122 150 130 143"
+                fill="none" stroke="#d9b691" stroke-width="2.6" stroke-linecap="round"/>
+
+          <!-- Передние ножки -->
+          <g class="leg-front-l" style="transform-origin: 102px 170px;">
+            <path d="M90 166 L90 192 Q90 198 98 198 Q106 198 106 192 L106 166 Z"
+                  fill="url(#goatFur)" stroke="#947053" stroke-width="3.6" stroke-linejoin="round"/>
+            <path d="M91 187 Q98 185 105 187 L105 193 Q105 198 98 198 Q91 198 91 193 Z" fill="#b38867"/>
+          </g>
+          <g class="leg-front-r" style="transform-origin: 152px 168px;">
+            <path d="M140 162 L140 188 Q140 194 148 194 Q156 194 156 188 L156 162 Z"
+                  fill="url(#goatFur)" stroke="#947053" stroke-width="3.6" stroke-linejoin="round"/>
+            <path d="M141 183 Q148 181 155 183 L155 189 Q155 194 148 194 Q141 194 141 189 Z" fill="#b38867"/>
+          </g>
+
+          <!-- Ушки -->
           <g>
-            <path d="M40 84 C8 84, 4 126, 34 136 C48 140, 60 128, 54 113 C50 103, 34 104, 36 116"
-                  fill="none" stroke="url(#hornGrad)" stroke-width="22" stroke-linecap="round"/>
-            <path d="M180 84 C212 84, 216 126, 186 136 C172 140, 160 128, 166 113 C170 103, 186 104, 184 116"
-                  fill="none" stroke="url(#hornGrad)" stroke-width="22" stroke-linecap="round"/>
+            <!-- Левое ушко -->
+            <path d="M58 72 Q26 70 16 86 Q28 100 58 94 Z"
+                  fill="url(#goatFur)" stroke="#947053" stroke-width="3.6" stroke-linejoin="round"/>
+            <path d="M50 79 Q32 79 26 86 Q34 93 50 90 Z" fill="#f6c7b6"/>
+            <!-- Правое ушко -->
+            <path d="M126 70 Q158 68 172 84 Q160 98 128 92 Z"
+                  fill="url(#goatFur)" stroke="#947053" stroke-width="3.6" stroke-linejoin="round"/>
+            <path d="M134 77 Q152 77 162 84 Q152 91 134 88 Z" fill="#f6c7b6"/>
           </g>
 
+          <!-- Рожки с полосочками -->
           <g>
-            <path d="M76 44 Q102 4 162 16 Q142 32 154 48 Z" fill="url(#hatGrad)"/>
-            <path d="M90 38 Q118 16 152 24" fill="none" stroke="#9e0b1c" stroke-width="3" opacity="0.35" stroke-linecap="round"/>
-            <path d="M66 48 Q76 34 108 33 Q140 32 158 46 Q162 56 146 58 Q112 52 78 58 Q62 58 66 48 Z"
-                  fill="#ffffff" stroke="#e3eefc" stroke-width="1.5"/>
-            <circle cx="164" cy="17" r="12" fill="#ffffff" stroke="#dbe8fa" stroke-width="1.5"/>
+            <!-- Левый рожок -->
+            <path d="M68 56 Q60 34 68 24 Q78 20 86 30 Q88 44 84 56 Z"
+                  fill="url(#hornGrad)" stroke="#947053" stroke-width="3.4" stroke-linejoin="round"/>
+            <path d="M66 42 Q74 40 86 42 M67 32 Q74 31 82 33" fill="none" stroke="#8f6647" stroke-width="2.4" stroke-linecap="round"/>
+            <!-- Правый рожок -->
+            <path d="M108 54 Q108 36 116 26 Q126 22 132 34 Q134 46 124 58 Z"
+                  fill="url(#hornGrad)" stroke="#947053" stroke-width="3.4" stroke-linejoin="round"/>
+            <path d="M111 42 Q120 41 131 44 M113 32 Q121 31 128 35" fill="none" stroke="#8f6647" stroke-width="2.4" stroke-linecap="round"/>
           </g>
 
+          <!-- Голова -->
+          <path d="M42 94 Q40 62 74 54 Q104 50 122 66 Q134 82 128 106 Q122 126 94 130 Q62 130 48 116 Q40 108 42 94 Z"
+                fill="url(#goatFur)" stroke="#947053" stroke-width="3.8" stroke-linejoin="round"/>
+
+          <!-- Чубчик на макушке -->
+          <path d="M84 54 Q90 44 98 52 Q96 48 104 54" fill="none" stroke="#947053" stroke-width="3.2" stroke-linecap="round"/>
+
+          <!-- Новогодняя шапка (на макушке между рожками) -->
           <g>
-            <circle cx="110" cy="54" r="30" fill="url(#woolGrad)" stroke="#ecd2b9" stroke-width="1.2"/>
-            <circle cx="82" cy="68" r="24" fill="url(#woolGrad)"/>
-            <circle cx="138" cy="68" r="24" fill="url(#woolGrad)"/>
-            <circle cx="110" cy="72" r="26" fill="url(#woolGrad)"/>
+            <!-- Конус шапки -->
+            <path d="M78 46 Q102 14 158 20 Q136 32 134 48 Z" fill="url(#hatGrad)" stroke="#8f0c1a" stroke-width="2.6" stroke-linejoin="round"/>
+            <!-- Складка -->
+            <path d="M92 42 Q114 26 142 27" fill="none" stroke="#9e0b1c" stroke-width="2.6" opacity="0.45" stroke-linecap="round"/>
+            <!-- Белый пушистый отворот -->
+            <path d="M68 48 Q76 36 102 36 Q126 36 140 48 Q142 57 128 58 Q102 52 80 58 Q64 58 68 48 Z"
+                  fill="#ffffff" stroke="#d7e5fa" stroke-width="2"/>
+            <!-- Помпон -->
+            <circle cx="160" cy="20" r="11" fill="#ffffff" stroke="#d7e5fa" stroke-width="2"/>
           </g>
 
-          <ellipse cx="110" cy="112" rx="44" ry="36" fill="#fff5e9" stroke="#f3d9c1" stroke-width="1.4"/>
-          <ellipse cx="77" cy="120" rx="10" ry="5.5" fill="#ff9999" opacity="0.55"/>
-          <ellipse cx="143" cy="120" rx="10" ry="5.5" fill="#ff9999" opacity="0.55"/>
+          <!-- Румянец -->
+          <ellipse cx="58" cy="106" rx="11" ry="6.5" fill="#ffa3a3" opacity="0.58"/>
+          <ellipse cx="116" cy="105" rx="11" ry="6.5" fill="#ffa3a3" opacity="0.58"/>
 
+          <!-- Глаза открытые -->
           <g class="eyes-open">
-            <ellipse cx="89" cy="106" rx="11.5" ry="13.5" fill="url(#eyeGrad)"/>
-            <circle cx="85" cy="100" r="4" fill="#fff"/>
-            <circle cx="93" cy="111" r="2" fill="#fff" opacity="0.85"/>
-            <ellipse cx="131" cy="106" rx="11.5" ry="13.5" fill="url(#eyeGrad)"/>
-            <circle cx="127" cy="100" r="4" fill="#fff"/>
-            <circle cx="135" cy="111" r="2" fill="#fff" opacity="0.85"/>
+            <ellipse cx="70" cy="92" rx="8.2" ry="11" fill="#3a2117"/>
+            <circle cx="67.5" cy="87.5" r="3.2" fill="#ffffff"/>
+            <circle cx="73" cy="95.5" r="1.5" fill="#ffffff" opacity="0.85"/>
+
+            <ellipse cx="106" cy="91" rx="8.2" ry="11" fill="#3a2117"/>
+            <circle cx="103.5" cy="86.5" r="3.2" fill="#ffffff"/>
+            <circle cx="109" cy="94.5" r="1.5" fill="#ffffff" opacity="0.85"/>
           </g>
 
+          <!-- Глаза счастливые -->
           <g class="eyes-happy">
-            <path d="M78 108 Q89 96 100 108" fill="none" stroke="#4a2c2a" stroke-width="4" stroke-linecap="round"/>
-            <path d="M120 108 Q131 96 142 108" fill="none" stroke="#4a2c2a" stroke-width="4" stroke-linecap="round"/>
+            <path d="M61 93 Q70 83 79 93" fill="none" stroke="#7d583d" stroke-width="3.8" stroke-linecap="round"/>
+            <path d="M97 92 Q106 82 115 92" fill="none" stroke="#7d583d" stroke-width="3.8" stroke-linecap="round"/>
           </g>
 
+          <!-- Глаза сонные -->
           <g class="eyes-sleepy">
-            <path d="M79 106 Q89 113 99 106" fill="none" stroke="#4a2c2a" stroke-width="3.6" stroke-linecap="round"/>
-            <path d="M121 106 Q131 113 141 106" fill="none" stroke="#4a2c2a" stroke-width="3.6" stroke-linecap="round"/>
+            <path d="M62 92 Q70 98 78 92" fill="none" stroke="#7d583d" stroke-width="3.5" stroke-linecap="round"/>
+            <path d="M98 91 Q106 97 114 91" fill="none" stroke="#7d583d" stroke-width="3.5" stroke-linecap="round"/>
           </g>
 
-          <circle cx="110" cy="115" r="2" fill="#8c5a4a"/>
-          <path d="M103 121 Q107 125 110 121 Q113 125 117 121" fill="none" stroke="#8c5a4a" stroke-width="2.2" stroke-linecap="round"/>
-
-          <g class="leg-front-l" style="transform-origin: 88px 180px;">
-            <path d="M76 170 Q76 196 88 196 Q100 196 100 170 Z" fill="#f7b482"/>
-            <ellipse cx="88" cy="194" rx="11" ry="4.5" fill="#e58f57"/>
-          </g>
-          <g class="leg-front-r" style="transform-origin: 132px 180px;">
-            <path d="M120 170 Q120 196 132 196 Q144 196 144 170 Z" fill="#f7b482"/>
-            <ellipse cx="132" cy="194" rx="11" ry="4.5" fill="#e58f57"/>
-          </g>
+          <!-- Носик и милая улыбка (как на референсе) -->
+          <ellipse cx="88" cy="99" rx="3.2" ry="2.2" fill="#8c6144"/>
+          <path d="M88 101 L88 107 Q82 112 77 106 M88 107 Q94 112 99 106"
+                fill="none" stroke="#8c6144" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
       </div>
     </div>
@@ -722,7 +754,7 @@ function drawSnow() {
 }
 drawSnow();
 
-/* ================= ОВЕЧКА ================= */
+/* ================= КОЗОЧКА ================= */
 const sheepActor = document.getElementById('sheepActor');
 const sheepDir = document.getElementById('sheepDir');
 let sheepX = 120;
