@@ -140,18 +140,20 @@ def ensure_db():
             value TEXT
         )
     """)
-    cur.execute("SELECT value FROM app_meta WHERE key = 'seed_v4'")
+    cur.execute("SELECT value FROM app_meta WHERE key = 'seed_v5'")
     seeded = cur.fetchone()
     if not seeded:
+        # Убираем старые записи, которые ошибочно попали в 1 год 2 четверть
+        cur.execute("DELETE FROM student_grades_v2 WHERE year = 1 AND quarter = 2")
         for student, rows in SEED_STUDENTS.items():
             for subj, g100, g5, st in rows:
                 cur.execute("""
                     INSERT INTO student_grades_v2
                     (student, year, quarter, subject, grade100, grade5, status)
-                    VALUES (%s, 1, 2, %s, %s, %s, %s)
+                    VALUES (%s, 2, 2, %s, %s, %s, %s)
                     ON CONFLICT (student, year, quarter, subject) DO NOTHING
                 """, (student, subj, g100, g5, st))
-        cur.execute("INSERT INTO app_meta (key, value) VALUES ('seed_v4', '1') ON CONFLICT DO NOTHING")
+        cur.execute("INSERT INTO app_meta (key, value) VALUES ('seed_v5', '1') ON CONFLICT DO NOTHING")
     conn.commit()
     cur.close()
     conn.close()
@@ -509,7 +511,6 @@ HTML_PAGE = r"""<!DOCTYPE html>
   <div id="results"></div>
 
   <div id="adminPanel" class="admin">
-    <!-- Новогодняя гирлянда -->
     <div class="garland-wrap">
       <svg viewBox="0 0 900 74" width="100%" height="64" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
         <path d="M 0 12 Q 225 62 450 16 Q 675 62 900 12" fill="none" stroke="#475569" stroke-width="3"/>
@@ -552,7 +553,6 @@ HTML_PAGE = r"""<!DOCTYPE html>
   </div>
 </div>
 
-<!-- Снежная поляна с овечкой -->
 <div class="meadow" id="meadow">
   <div class="snowdrift-back"></div>
   <div class="snowdrift-front"></div>
@@ -566,7 +566,6 @@ HTML_PAGE = r"""<!DOCTYPE html>
       <div class="sheep-rig" id="sheepRig">
         <div class="zzz"><span>z</span><span>z</span><span>Z</span></div>
 
-        <!-- Овечка в стиле референса + новогодняя шапка -->
         <svg viewBox="0 0 220 215" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
           <defs>
             <radialGradient id="eyeGrad" cx="50%" cy="32%" r="68%">
@@ -590,7 +589,6 @@ HTML_PAGE = r"""<!DOCTYPE html>
             </linearGradient>
           </defs>
 
-          <!-- Задние ножки -->
           <g class="leg-back-l" style="transform-origin: 76px 176px;">
             <path d="M64 168 Q64 192 76 192 Q88 192 88 168 Z" fill="#f7b482"/>
             <ellipse cx="76" cy="190" rx="11" ry="4.5" fill="#e58f57"/>
@@ -600,7 +598,6 @@ HTML_PAGE = r"""<!DOCTYPE html>
             <ellipse cx="144" cy="190" rx="11" ry="4.5" fill="#e58f57"/>
           </g>
 
-          <!-- Круглое пушистое тело -->
           <g>
             <circle cx="110" cy="132" r="68" fill="url(#woolGrad)" stroke="#ecd2b9" stroke-width="1.5"/>
             <circle cx="52" cy="126" r="38" fill="url(#woolGrad)" stroke="#ecd2b9" stroke-width="1.2"/>
@@ -611,7 +608,6 @@ HTML_PAGE = r"""<!DOCTYPE html>
             <circle cx="110" cy="108" r="56" fill="url(#woolGrad)"/>
           </g>
 
-          <!-- Завитки-рожки по бокам -->
           <g>
             <path d="M40 84 C8 84, 4 126, 34 136 C48 140, 60 128, 54 113 C50 103, 34 104, 36 116"
                   fill="none" stroke="url(#hornGrad)" stroke-width="22" stroke-linecap="round"/>
@@ -619,20 +615,14 @@ HTML_PAGE = r"""<!DOCTYPE html>
                   fill="none" stroke="url(#hornGrad)" stroke-width="22" stroke-linecap="round"/>
           </g>
 
-          <!-- Шапка новогодняя (сзади/сверху на шерсти) -->
           <g>
-            <!-- Конус шапки -->
             <path d="M76 44 Q102 4 162 16 Q142 32 154 48 Z" fill="url(#hatGrad)"/>
-            <!-- Складка-тень -->
             <path d="M90 38 Q118 16 152 24" fill="none" stroke="#9e0b1c" stroke-width="3" opacity="0.35" stroke-linecap="round"/>
-            <!-- Белый пушистый отворот -->
             <path d="M66 48 Q76 34 108 33 Q140 32 158 46 Q162 56 146 58 Q112 52 78 58 Q62 58 66 48 Z"
                   fill="#ffffff" stroke="#e3eefc" stroke-width="1.5"/>
-            <!-- Помпон -->
             <circle cx="164" cy="17" r="12" fill="#ffffff" stroke="#dbe8fa" stroke-width="1.5"/>
           </g>
 
-          <!-- Пушистая чёлка/макушка -->
           <g>
             <circle cx="110" cy="54" r="30" fill="url(#woolGrad)" stroke="#ecd2b9" stroke-width="1.2"/>
             <circle cx="82" cy="68" r="24" fill="url(#woolGrad)"/>
@@ -640,41 +630,32 @@ HTML_PAGE = r"""<!DOCTYPE html>
             <circle cx="110" cy="72" r="26" fill="url(#woolGrad)"/>
           </g>
 
-          <!-- Мордочка -->
           <ellipse cx="110" cy="112" rx="44" ry="36" fill="#fff5e9" stroke="#f3d9c1" stroke-width="1.4"/>
-
-          <!-- Румянец -->
           <ellipse cx="77" cy="120" rx="10" ry="5.5" fill="#ff9999" opacity="0.55"/>
           <ellipse cx="143" cy="120" rx="10" ry="5.5" fill="#ff9999" opacity="0.55"/>
 
-          <!-- Глаза открытые -->
           <g class="eyes-open">
             <ellipse cx="89" cy="106" rx="11.5" ry="13.5" fill="url(#eyeGrad)"/>
             <circle cx="85" cy="100" r="4" fill="#fff"/>
             <circle cx="93" cy="111" r="2" fill="#fff" opacity="0.85"/>
-
             <ellipse cx="131" cy="106" rx="11.5" ry="13.5" fill="url(#eyeGrad)"/>
             <circle cx="127" cy="100" r="4" fill="#fff"/>
             <circle cx="135" cy="111" r="2" fill="#fff" opacity="0.85"/>
           </g>
 
-          <!-- Глаза счастливые -->
           <g class="eyes-happy">
             <path d="M78 108 Q89 96 100 108" fill="none" stroke="#4a2c2a" stroke-width="4" stroke-linecap="round"/>
             <path d="M120 108 Q131 96 142 108" fill="none" stroke="#4a2c2a" stroke-width="4" stroke-linecap="round"/>
           </g>
 
-          <!-- Глаза сонные -->
           <g class="eyes-sleepy">
             <path d="M79 106 Q89 113 99 106" fill="none" stroke="#4a2c2a" stroke-width="3.6" stroke-linecap="round"/>
             <path d="M121 106 Q131 113 141 106" fill="none" stroke="#4a2c2a" stroke-width="3.6" stroke-linecap="round"/>
           </g>
 
-          <!-- Носик и улыбка -->
           <circle cx="110" cy="115" r="2" fill="#8c5a4a"/>
           <path d="M103 121 Q107 125 110 121 Q113 125 117 121" fill="none" stroke="#8c5a4a" stroke-width="2.2" stroke-linecap="round"/>
 
-          <!-- Передние ножки -->
           <g class="leg-front-l" style="transform-origin: 88px 180px;">
             <path d="M76 170 Q76 196 88 196 Q100 196 100 170 Z" fill="#f7b482"/>
             <ellipse cx="88" cy="194" rx="11" ry="4.5" fill="#e58f57"/>
@@ -690,7 +671,6 @@ HTML_PAGE = r"""<!DOCTYPE html>
 </div>
 
 <script>
-/* ================= СНЕГОПАД ================= */
 const snowCanvas = document.getElementById('snowCanvas');
 const snowCtx = snowCanvas.getContext('2d');
 let snowflakes = [];
@@ -845,7 +825,7 @@ const DEFAULT_SUBJECTS = [
 ];
 
 let adminData = null;
-let currentYear = 1;
+let currentYear = 2;
 let currentQuarter = 2;
 let currentSubjects = [];
 
@@ -1017,7 +997,7 @@ async function loadAdminStudent() {
     if (r.ok) {
       adminData = data;
       document.getElementById('adminSurname').value = data.student;
-      currentYear = 1; currentQuarter = 2;
+      currentYear = 2; currentQuarter = 2;
     } else {
       adminData = { student: name, years: {} };
     }
@@ -1233,8 +1213,8 @@ def save_student():
         student = (data.get("student") or "").strip()
         if not student:
             return jsonify({"error": "bad_request", "detail": "Не указана фамилия"}), 400
-        year = int(data.get("year", 1))
-        quarter = int(data.get("quarter", 1))
+        year = int(data.get("year", 2))
+        quarter = int(data.get("quarter", 2))
         subjects = data.get("subjects") or []
 
         conn = get_conn()
