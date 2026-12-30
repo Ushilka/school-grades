@@ -395,14 +395,14 @@ HTML_PAGE = r"""<!DOCTYPE html>
     transition: transform 0.32s cubic-bezier(.34,1.56,.64,1);
   }
 
-  /* Ножки (анимация вращения от бедра/плеча) */
+  /* Ножки: правильные точки вращения в SVG-координатах (плечи/бёдра) */
   .leg {
-    transform-box: fill-box;
+    transform-box: view-box;
   }
-  .leg-back-l { transform-origin: 78px 148px; }
-  .leg-back-r { transform-origin: 98px 152px; }
-  .leg-front-l { transform-origin: 134px 154px; }
-  .leg-front-r { transform-origin: 158px 152px; }
+  .leg-back-l { transform-origin: 74px 152px; }
+  .leg-back-r { transform-origin: 96px 154px; }
+  .leg-front-l { transform-origin: 132px 154px; }
+  .leg-front-r { transform-origin: 156px 152px; }
 
   .state-walk .sheep-rig { animation: walkBob 0.42s ease-in-out infinite; }
   .state-walk .leg-front-l { animation: legWalkA 0.42s ease-in-out infinite; }
@@ -416,42 +416,52 @@ HTML_PAGE = r"""<!DOCTYPE html>
   .state-run .leg-back-l { animation: legRunB 0.24s ease-in-out infinite; }
   .state-run .leg-back-r { animation: legRunA 0.24s ease-in-out infinite; }
 
-  /* Сидит */
-  .state-sit .sheep-rig { transform: translateY(12px) scaleY(0.9) scaleX(1.04); }
-  .state-sit .leg-back-l, .state-sit .leg-back-r {
-    transform: translateY(10px) rotate(24deg) scaleY(0.68);
+  /* Сидит: задние подгибаются, передние слегка согнуты */
+  .state-sit .sheep-rig { transform: translateY(10px) scaleY(0.91) scaleX(1.03); }
+  .state-sit .leg-back-l,
+  .state-sit .leg-back-r {
+    transform: rotate(26deg) scaleY(0.68);
   }
-  .state-sit .leg-front-l, .state-sit .leg-front-r {
-    transform: translateY(-2px) scaleY(0.86);
+  .state-sit .leg-front-l,
+  .state-sit .leg-front-r {
+    transform: rotate(-8deg) scaleY(0.85);
   }
 
-  /* Лежит */
-  .state-lie .sheep-rig { transform: translateY(26px) scaleY(0.76) scaleX(1.12); }
-  .state-lie .leg-back-l, .state-lie .leg-back-r,
-  .state-lie .leg-front-l, .state-lie .leg-front-r {
-    transform: translateY(16px) rotate(55deg) scaleY(0.45);
+  /* Лежит: ножки аккуратно складываются под животик */
+  .state-lie .sheep-rig { transform: translateY(22px) scaleY(0.78) scaleX(1.1); }
+  .state-lie .leg-back-l,
+  .state-lie .leg-back-r {
+    transform: rotate(42deg) scaleY(0.45);
+  }
+  .state-lie .leg-front-l,
+  .state-lie .leg-front-r {
+    transform: rotate(-42deg) scaleY(0.45);
   }
 
   /* Спит */
   .state-sleep .sheep-rig {
-    transform: translateY(28px) scaleY(0.74) scaleX(1.14);
+    transform: translateY(24px) scaleY(0.76) scaleX(1.12);
     animation: breathe 2.5s ease-in-out infinite;
   }
-  .state-sleep .leg-back-l, .state-sleep .leg-back-r,
-  .state-sleep .leg-front-l, .state-sleep .leg-front-r {
-    transform: translateY(18px) rotate(60deg) scaleY(0.42);
+  .state-sleep .leg-back-l,
+  .state-sleep .leg-back-r {
+    transform: rotate(44deg) scaleY(0.42);
+  }
+  .state-sleep .leg-front-l,
+  .state-sleep .leg-front-r {
+    transform: rotate(-44deg) scaleY(0.42);
   }
 
   /* Прыжок */
   .state-jump .sheep-rig { animation: jumpBounce 0.68s cubic-bezier(.34,1.56,.64,1); }
-  .state-jump .leg-front-l { animation: legJump 0.68s ease-in-out; }
-  .state-jump .leg-front-r { animation: legJump 0.68s ease-in-out 0.05s; }
-  .state-jump .leg-back-l { animation: legJump 0.68s ease-in-out 0.08s; }
-  .state-jump .leg-back-r { animation: legJump 0.68s ease-in-out 0.03s; }
+  .state-jump .leg-front-l { animation: legJumpFront 0.68s ease-in-out; }
+  .state-jump .leg-front-r { animation: legJumpFront 0.68s ease-in-out 0.05s; }
+  .state-jump .leg-back-l { animation: legJumpBack 0.68s ease-in-out 0.08s; }
+  .state-jump .leg-back-r { animation: legJumpBack 0.68s ease-in-out 0.03s; }
 
   @keyframes breathe {
-    0%, 100% { transform: translateY(28px) scaleY(0.74) scaleX(1.14); }
-    50% { transform: translateY(26px) scaleY(0.78) scaleX(1.11); }
+    0%, 100% { transform: translateY(24px) scaleY(0.76) scaleX(1.12); }
+    50% { transform: translateY(22px) scaleY(0.80) scaleX(1.09); }
   }
   @keyframes walkBob {
     0%, 100% { transform: translateY(0) rotate(-1.2deg); }
@@ -468,46 +478,50 @@ HTML_PAGE = r"""<!DOCTYPE html>
     100% { transform: translateY(0) scaleY(1) scaleX(1); }
   }
   @keyframes legWalkA {
-    0%, 100% { transform: rotate(-18deg); }
-    50% { transform: rotate(18deg); }
+    0%, 100% { transform: rotate(-14deg); }
+    50% { transform: rotate(14deg); }
   }
   @keyframes legWalkB {
-    0%, 100% { transform: rotate(18deg); }
-    50% { transform: rotate(-18deg); }
+    0%, 100% { transform: rotate(14deg); }
+    50% { transform: rotate(-14deg); }
   }
   @keyframes legRunA {
-    0%, 100% { transform: rotate(-32deg); }
-    50% { transform: rotate(32deg); }
+    0%, 100% { transform: rotate(-24deg); }
+    50% { transform: rotate(24deg); }
   }
   @keyframes legRunB {
-    0%, 100% { transform: rotate(32deg); }
-    50% { transform: rotate(-32deg); }
+    0%, 100% { transform: rotate(24deg); }
+    50% { transform: rotate(-24deg); }
   }
-  @keyframes legJump {
-    0% { transform: rotate(0deg) translateY(0); }
-    35% { transform: rotate(22deg) translateY(-10px) scaleY(0.8); }
-    70% { transform: rotate(-12deg) translateY(-6px); }
-    100% { transform: rotate(0deg) translateY(0); }
+  @keyframes legJumpFront {
+    0% { transform: rotate(0deg); }
+    40% { transform: rotate(-26deg) scaleY(0.85); }
+    100% { transform: rotate(0deg); }
+  }
+  @keyframes legJumpBack {
+    0% { transform: rotate(0deg); }
+    40% { transform: rotate(24deg) scaleY(0.85); }
+    100% { transform: rotate(0deg); }
   }
 
-  /* Уши и хвостик живут своей жизнью */
-  .ear-left { transform-origin: 126px 74px; animation: earTwitch 3.8s ease-in-out infinite; }
-  .ear-right { transform-origin: 178px 84px; animation: earTwitch 3.8s ease-in-out 0.6s infinite; }
+  /* Уши и хвостик */
+  .ear-left { transform-origin: 122px 78px; animation: earTwitch 3.8s ease-in-out infinite; }
+  .ear-right { transform-origin: 176px 86px; animation: earTwitch 3.8s ease-in-out 0.6s infinite; }
   @keyframes earTwitch {
     0%, 82%, 100% { transform: rotate(0deg); }
-    86% { transform: rotate(-8deg); }
+    86% { transform: rotate(-7deg); }
     90% { transform: rotate(5deg); }
     94% { transform: rotate(-3deg); }
   }
-  .tail-group { transform-origin: 62px 112px; animation: tailWag 2.2s ease-in-out infinite; }
+  .tail-group { transform-origin: 64px 114px; animation: tailWag 2.2s ease-in-out infinite; }
   @keyframes tailWag {
     0%, 100% { transform: rotate(0deg); }
-    50% { transform: rotate(-8deg); }
+    50% { transform: rotate(-7deg); }
   }
   .state-run .tail-group { animation: tailWagFast 0.24s ease-in-out infinite; }
   @keyframes tailWagFast {
-    0%, 100% { transform: rotate(-10deg); }
-    50% { transform: rotate(10deg); }
+    0%, 100% { transform: rotate(-9deg); }
+    50% { transform: rotate(9deg); }
   }
 
   .eyes-happy, .eyes-sleepy { opacity: 0; }
@@ -624,7 +638,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
       <div class="sheep-rig" id="sheepRig">
         <div class="zzz"><span>z</span><span>z</span><span>Z</span></div>
 
-        <!-- Козочка по новому референсу (мордочкой ВПРАВО) + новогодняя шапка -->
+        <!-- Козочка по референсу (мордочкой ВПРАВО) + новогодняя шапка -->
         <svg viewBox="0 0 240 220" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
           <defs>
             <linearGradient id="hornGrad" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -652,13 +666,12 @@ HTML_PAGE = r"""<!DOCTYPE html>
           <g class="leg leg-back-r">
             <path d="M88 150 Q85 168 89 187 Q97 193 105 187 Q107 168 104 150 Z"
                   fill="#fff9ee" stroke="#59382c" stroke-width="3.4" stroke-linejoin="round"/>
-            <!-- Пушистые штанишки -->
             <path d="M86 164 Q90 171 95 166 Q100 171 104 164"
                   fill="none" stroke="#59382c" stroke-width="2.2" stroke-linecap="round" opacity="0.55"/>
             <path d="M89 183 Q97 189 105 183 L105 190 Q97 195 89 190 Z" fill="#4f2e24"/>
           </g>
 
-          <!-- Хвостик-торчок (слева) -->
+          <!-- Хвостик-торчок -->
           <g class="tail-group">
             <path d="M58 118 Q36 108 36 86 Q46 78 58 88 Q56 76 68 78 Q78 92 74 118 Z"
                   fill="#fffaf0" stroke="#59382c" stroke-width="3.5" stroke-linejoin="round"/>
@@ -669,7 +682,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
           <path d="M64 116 Q78 98 118 100 Q156 102 168 126 Q176 152 154 166 Q118 176 84 166 Q58 154 64 116 Z"
                 fill="#fffaf0" stroke="#59382c" stroke-width="3.8" stroke-linejoin="round"/>
 
-          <!-- Пушистая шёрстка на боку/брюшке + маленькие пятнышки -->
+          <!-- Шёрстка и пятнышки -->
           <path d="M76 146 Q84 156 96 151 Q108 160 122 153 Q136 161 148 152"
                 fill="none" stroke="#d9bea6" stroke-width="2.6" stroke-linecap="round"/>
           <circle cx="106" cy="122" r="3" fill="#e7bfa8" opacity="0.75"/>
@@ -677,7 +690,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
           <path d="M128 134 Q135 127 142 134 Q138 143 135 146 Q131 142 128 134 Z"
                 fill="none" stroke="#d7a48e" stroke-width="2.2" opacity="0.8"/>
 
-          <!-- Передние ножки (перед телом) -->
+          <!-- Передние ножки -->
           <g class="leg leg-front-l">
             <path d="M124 150 Q120 170 124 189 Q132 195 140 189 Q143 170 140 150 Z"
                   fill="#f7ebd9" stroke="#59382c" stroke-width="3.4" stroke-linejoin="round"/>
@@ -686,13 +699,12 @@ HTML_PAGE = r"""<!DOCTYPE html>
           <g class="leg leg-front-r">
             <path d="M148 148 Q145 168 149 189 Q157 195 165 189 Q168 168 164 148 Z"
                   fill="#fffaf0" stroke="#59382c" stroke-width="3.4" stroke-linejoin="round"/>
-            <!-- Пушистое колено/штанишки -->
             <path d="M146 164 Q151 172 157 166 Q162 172 165 164"
                   fill="none" stroke="#59382c" stroke-width="2.3" stroke-linecap="round" opacity="0.6"/>
             <path d="M149 185 Q157 191 165 185 L165 192 Q157 197 149 192 Z" fill="#4f2e24"/>
           </g>
 
-          <!-- Пушистая грудка / бородка под мордочкой -->
+          <!-- Пушистая грудка -->
           <path d="M132 122 Q138 136 146 128 Q152 140 160 128 Q166 136 170 122"
                 fill="#fffaf0" stroke="#59382c" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
 
@@ -712,7 +724,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
           <path d="M108 78 Q114 48 148 46 Q180 46 190 74 Q196 98 180 116 Q162 130 134 126 Q110 120 106 98 Z"
                 fill="#fffaf0" stroke="#59382c" stroke-width="3.8" stroke-linejoin="round"/>
 
-          <!-- Рожки (большие изогнутые полосатые) -->
+          <!-- Рожки -->
           <g>
             <path d="M126 50 Q104 14 74 22 Q68 28 78 36 Q102 34 116 56 Z"
                   fill="url(#hornGrad)" stroke="#59382c" stroke-width="3.4" stroke-linejoin="round"/>
@@ -725,11 +737,11 @@ HTML_PAGE = r"""<!DOCTYPE html>
                   fill="none" stroke="#59382c" stroke-width="2" stroke-linecap="round" opacity="0.75"/>
           </g>
 
-          <!-- Чубчик на лбу -->
+          <!-- Чубчик -->
           <path d="M136 50 Q142 38 150 46 Q148 38 156 44 Q158 50 154 54"
                 fill="#fffaf0" stroke="#59382c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 
-          <!-- Новогодняя шапка (между/перед рожками, слегка набок) -->
+          <!-- Новогодняя шапка -->
           <g>
             <path d="M140 42 Q166 6 206 18 Q188 26 182 44 Z"
                   fill="url(#hatGrad)" stroke="#7d0a16" stroke-width="2.8" stroke-linejoin="round"/>
@@ -748,7 +760,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
           <ellipse cx="134" cy="78" rx="4.5" ry="2.2" fill="#59382c"/>
           <ellipse cx="168" cy="77" rx="4.5" ry="2.2" fill="#59382c"/>
 
-          <!-- Глаза открытые (большие, с ресничками) -->
+          <!-- Глаза открытые -->
           <g class="eyes-open">
             <ellipse cx="134" cy="92" rx="8.5" ry="11.5" fill="url(#eyeGrad)"/>
             <circle cx="131.5" cy="87.5" r="3.4" fill="#fff"/>
@@ -773,12 +785,11 @@ HTML_PAGE = r"""<!DOCTYPE html>
             <path d="M156 91 Q164 98 172 91" fill="none" stroke="#59382c" stroke-width="3.4" stroke-linecap="round"/>
           </g>
 
-          <!-- Носик и улыбка w -->
+          <!-- Носик и улыбка -->
           <ellipse cx="150" cy="101" rx="4" ry="2.7" fill="#d99688" stroke="#59382c" stroke-width="1.8"/>
           <path d="M150 104 L150 109 Q143 115 137 108 M150 109 Q157 115 163 108"
                 fill="none" stroke="#59382c" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
 
-          <!-- Мелкие точки-веснушки над носиком -->
           <circle cx="145" cy="93" r="1.4" fill="#d99688" opacity="0.8"/>
           <circle cx="155" cy="92" r="1.4" fill="#d99688" opacity="0.8"/>
         </svg>
@@ -890,8 +901,6 @@ function tickSheep() {
     const speed = sheepState === 'run' ? 5.2 : 2.1;
     const step = Math.sign(dx) * Math.min(Math.abs(dx), speed);
     sheepX += step;
-    // Козочка нарисована мордочкой ВПРАВО:
-    // движется вправо (step > 0) -> scaleX(1), влево (step < 0) -> scaleX(-1)
     if (step > 0 && sheepDirX !== 1) {
       sheepDirX = 1;
       sheepDir.style.transform = 'scaleX(1)';
