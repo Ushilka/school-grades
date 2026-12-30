@@ -5,18 +5,24 @@ import psycopg2
 
 app = Flask(__name__)
 
+
 def to5(n):
     if n is None:
         return None
-    if n >= 90: return 5
-    if n >= 70: return 4
-    if n >= 45: return 3
+    if n >= 90:
+        return 5
+    if n >= 70:
+        return 4
+    if n >= 45:
+        return 3
     return 2
+
 
 def to_status(n):
     if n is None:
         return None
     return "УСВ" if n >= 45 else "НУСВ"
+
 
 def make_subjects(eng_teacher, eng100, math100, rus100, lit100, okr100):
     rows = []
@@ -35,6 +41,7 @@ def make_subjects(eng_teacher, eng100, math100, rus100, lit100, okr100):
     rows.append(("Изобразительное искусство (Бабайлова Е.А.)", None, None, "УСВ"))
     rows.append(("Музыка (Баталова Я.Р.)", None, None, "УСВ"))
     return rows
+
 
 SEED_STUDENTS = {
     "Абдуллаева Виктория Алиевна": [("Итоговый статус", None, None, "выбыла")],
@@ -79,14 +86,19 @@ DEFAULT_SUBJECTS = [
     "Музыка (Баталова Я.Р.)",
 ]
 
+
 def build_db_urls():
     url = os.environ.get("DATABASE_URL", "").strip()
     if not url:
         return []
     if url.startswith("postgres://"):
         url = url.replace("postgres://", "postgresql://", 1)
+
     def with_ssl(u):
-        return u + ("&" if "?" in u else "?") + "sslmode=require" if "sslmode=" not in u else u
+        if "sslmode=" in u:
+            return u
+        return u + ("&" if "?" in u else "?") + "sslmode=require"
+
     urls = [with_ssl(url)]
     m = re.match(r"postgresql://postgres:([^@]+)@db\.([a-z0-9]+)\.supabase\.co(?::\d+)?/(.*)", url)
     if m:
@@ -94,6 +106,7 @@ def build_db_urls():
         urls.append(with_ssl(f"postgresql://postgres.{ref}:{pwd}@aws-0-eu-west-1.pooler.supabase.com:6543/{dbname}"))
         urls.append(with_ssl(f"postgresql://postgres.{ref}:{pwd}@aws-0-eu-west-1.pooler.supabase.com:5432/{dbname}"))
     return urls
+
 
 def get_conn():
     errs = []
@@ -103,6 +116,7 @@ def get_conn():
         except Exception as e:
             errs.append(str(e))
     raise RuntimeError("Нет подключения к Supabase. " + " | ".join(errs))
+
 
 def ensure_db():
     conn = get_conn()
@@ -141,6 +155,7 @@ def ensure_db():
     conn.commit()
     cur.close()
     conn.close()
+
 
 HTML_PAGE = r"""<!DOCTYPE html>
 <html lang="ru">
@@ -541,9 +556,11 @@ document.getElementById('surname').addEventListener('keydown', e => {
 </html>
 """
 
+
 @app.route("/")
 def index():
     return HTML_PAGE
+
 
 @app.route("/health")
 def health():
@@ -553,28 +570,34 @@ def health():
         cur = conn.cursor()
         cur.execute("SELECT COUNT(*) FROM student_grades_v2")
         cnt = cur.fetchone()[0]
-        cur.close(); conn.close()
+        cur.close()
+        conn.close()
         return jsonify({"status": "ok", "rows": cnt})
     except Exception as e:
         return jsonify({"status": "error", "detail": str(e)}), 500
+
 
 @app.route("/api/students", methods=["GET"])
 def list_students():
     try:
         ensure_db()
-        conn = get_conn(); cur = conn.cursor()
+        conn = get_conn()
+        cur = conn.cursor()
         cur.execute("SELECT DISTINCT student FROM student_grades_v2 ORDER BY student")
         names = [r[0] for r in cur.fetchall()]
-        cur.close(); conn.close()
+        cur.close()
+        conn.close()
         return jsonify(names)
     except Exception as e:
         return jsonify({"error": "db_error", "detail": str(e)}), 500
+
 
 @app.route("/api/student/<path:surname>", methods=["GET"])
 def get_student(surname):
     try:
         ensure_db()
-        conn = get_conn(); cur = conn.cursor()
+        conn = get_conn()
+        cur = conn.cursor()
         cur.execute("""
             SELECT student FROM student_grades_v2
             WHERE LOWER(student) LIKE LOWER(%s)
@@ -584,7 +607,8 @@ def get_student(surname):
         """, (f"%{surname}%",))
         row = cur.fetchone()
         if not row:
-            cur.close(); conn.close()
+            cur.close()
+            conn.close()
             return jsonify({"error": "not_found", "detail": "Ученик с такой фамилией не найден."}), 404
         found = row[0]
         cur.execute("""
@@ -594,7 +618,8 @@ def get_student(surname):
             ORDER BY year, quarter, id
         """, (found,))
         rows = cur.fetchall()
-        cur.close(); conn.close()
+        cur.close()
+        conn.close()
         years = {}
         for y, q, subj, g100, g5, st in rows:
             years.setdefault(str(y), {}).setdefault(str(q), []).append({
@@ -603,6 +628,7 @@ def get_student(surname):
         return jsonify({"student": found, "years": years})
     except Exception as e:
         return jsonify({"error": "db_error", "detail": str(e)}), 500
+
 
 @app.route("/api/student", methods=["POST"])
 def save_student():
@@ -616,7 +642,8 @@ def save_student():
         quarter = int(data.get("quarter", 1))
         subjects = data.get("subjects") or []
 
-        conn = get_conn(); cur = conn.cursor()
+        conn = get_conn()
+        cur = conn.cursor()
         cur.execute("""
             DELETE FROM student_grades_v2
             WHERE LOWER(student) = LOWER(%s) AND year = %s AND quarter = %s
@@ -643,25 +670,28 @@ def save_student():
                     grade5 = EXCLUDED.grade5,
                     status = EXCLUDED.status
             """, (student, year, quarter, subj, g100, g5, st))
-        conn.commit(); cur.close(); conn.close()
+        conn.commit()
+        cur.close()
+        conn.close()
         return jsonify({"ok": True})
     except Exception as e:
         return jsonify({"error": "db_error", "detail": str(e)}), 500
+
 
 @app.route("/api/student/<path:surname>", methods=["DELETE"])
 def delete_student(surname):
     try:
         ensure_db()
-        conn = get_conn(); cur = conn.cursor()
+        conn = get_conn()
+        cur = conn.cursor()
         cur.execute("DELETE FROM student_grades_v2 WHERE LOWER(student) = LOWER(%s)", (surname,))
-        conn.commit(); cur.close(); conn.close()
+        conn.commit()
+        cur.close()
+        conn.close()
         return jsonify({"ok": True})
     except Exception as e:
         return jsonify({"error": "db_error", "detail": str(e)}), 500
 
-if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 5000)))
-        return jsonify({"error": "db_error", "detail": str(e)}), 500
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 5000)))
