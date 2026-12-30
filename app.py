@@ -167,34 +167,42 @@ HTML_PAGE = r"""<!DOCTYPE html>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
     font-family: 'Segoe UI', system-ui, sans-serif;
-    background: linear-gradient(180deg, #b8c6ff 0%, #dcd0ff 42%, #ffe8d6 75%, #d8f3dc 100%);
+    background: linear-gradient(180deg, #1d2b53 0%, #3b5998 35%, #7ca1d8 68%, #dceaff 100%);
     min-height: 100vh;
     padding: 20px 20px 240px;
     color: #333;
     overflow-x: hidden;
     position: relative;
   }
+  #snowCanvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 50;
+  }
   .container { max-width: 1000px; margin: 0 auto; position: relative; z-index: 2; }
   h1 {
-    color: #4a3b6e;
+    color: #ffffff;
     text-align: center;
     margin-bottom: 24px;
     font-size: 28px;
-    text-shadow: 0 2px 8px rgba(255,255,255,.7);
+    text-shadow: 0 2px 10px rgba(20, 35, 80, 0.55);
   }
   .box {
-    background: rgba(255, 255, 255, 0.92);
+    background: rgba(255, 255, 255, 0.93);
     backdrop-filter: blur(8px);
     border-radius: 20px;
     padding: 24px;
-    box-shadow: 0 12px 32px rgba(118, 75, 162, 0.16);
+    box-shadow: 0 12px 32px rgba(15, 30, 70, 0.25);
     margin-bottom: 20px;
-    border: 1px solid rgba(255,255,255,0.8);
+    border: 1px solid rgba(255,255,255,0.85);
   }
   .row { display: flex; gap: 12px; flex-wrap: wrap; }
   input, select {
     padding: 12px 14px;
-    border: 2px solid #e6dcf5;
+    border: 2px solid #d6e4fa;
     border-radius: 12px;
     font-size: 15px;
     width: 100%;
@@ -203,12 +211,12 @@ HTML_PAGE = r"""<!DOCTYPE html>
   }
   input:focus, select:focus {
     outline: none;
-    border-color: #b39ddb;
-    box-shadow: 0 0 0 3px rgba(179, 157, 219, 0.25);
+    border-color: #7ca1d8;
+    box-shadow: 0 0 0 3px rgba(124, 161, 216, 0.25);
   }
   button {
     padding: 12px 24px;
-    background: linear-gradient(135deg, #9c88ff 0%, #7d6ce8 100%);
+    background: linear-gradient(135deg, #e63946 0%, #c1121f 100%);
     color: #fff;
     border: none;
     border-radius: 12px;
@@ -216,11 +224,11 @@ HTML_PAGE = r"""<!DOCTYPE html>
     font-weight: 600;
     cursor: pointer;
     transition: transform .15s, box-shadow .2s;
-    box-shadow: 0 4px 12px rgba(125, 108, 232, 0.3);
+    box-shadow: 0 4px 12px rgba(193, 18, 31, 0.3);
   }
   button:hover {
     transform: translateY(-1px);
-    box-shadow: 0 6px 16px rgba(125, 108, 232, 0.4);
+    box-shadow: 0 6px 16px rgba(193, 18, 31, 0.4);
   }
   .err { color: #e74c3c; margin-top: 10px; font-size: 14px; }
   .year-block {
@@ -228,14 +236,14 @@ HTML_PAGE = r"""<!DOCTYPE html>
     border-radius: 20px;
     padding: 20px;
     margin-bottom: 16px;
-    box-shadow: 0 8px 24px rgba(118,75,162,0.1);
+    box-shadow: 0 8px 24px rgba(15, 35, 80, 0.18);
   }
   .year-title {
     font-size: 18px;
     font-weight: 700;
     margin-bottom: 14px;
-    color: #6c5ce7;
-    border-bottom: 2px solid #f1ebff;
+    color: #2c4a8a;
+    border-bottom: 2px solid #e6effc;
     padding-bottom: 8px;
   }
   .quarters {
@@ -244,16 +252,16 @@ HTML_PAGE = r"""<!DOCTYPE html>
     gap: 14px;
   }
   .q-card {
-    background: #fbf9ff;
+    background: #f7fbff;
     border-radius: 14px;
     padding: 14px;
-    border: 1px solid #ede6ff;
+    border: 1px solid #e1ecfa;
   }
-  .q-label { font-size: 14px; font-weight: 700; color: #5a4a7a; margin-bottom: 8px; }
+  .q-label { font-size: 14px; font-weight: 700; color: #365088; margin-bottom: 8px; }
   table { width: 100%; border-collapse: collapse; font-size: 13px; }
-  th, td { padding: 6px 4px; border-bottom: 1px solid #efeaf8; text-align: left; }
-  th { color: #8c82a6; font-weight: 600; }
-  td.num { font-weight: 700; color: #6c5ce7; white-space: nowrap; }
+  th, td { padding: 6px 4px; border-bottom: 1px solid #e8f0fb; text-align: left; }
+  th { color: #7a8ba8; font-weight: 600; }
+  td.num { font-weight: 700; color: #2c4a8a; white-space: nowrap; }
   .badge {
     display: inline-block;
     padding: 2px 8px;
@@ -268,8 +276,8 @@ HTML_PAGE = r"""<!DOCTYPE html>
   .sub-summary {
     margin-top: 8px;
     font-size: 12px;
-    color: #5a4a7a;
-    background: #f0ebff;
+    color: #365088;
+    background: #eaf2ff;
     padding: 6px 10px;
     border-radius: 8px;
   }
@@ -280,11 +288,25 @@ HTML_PAGE = r"""<!DOCTYPE html>
     background: #1e293b;
     color: #e2e8f0;
     border-radius: 20px;
-    padding: 24px;
-    box-shadow: 0 12px 32px rgba(0,0,0,.3);
+    padding: 0 24px 24px;
+    box-shadow: 0 12px 32px rgba(0,0,0,.4);
+    overflow: hidden;
   }
   .admin.active { display: block; }
-  .admin h2 { margin-bottom: 16px; text-align: center; }
+  .garland-wrap {
+    margin: 0 -24px 18px;
+    padding: 8px 12px 0;
+    background: linear-gradient(180deg, rgba(15,23,42,0.9) 0%, transparent 100%);
+  }
+  .bulb {
+    transform-origin: center top;
+    animation: bulbGlow 1.8s ease-in-out infinite;
+  }
+  @keyframes bulbGlow {
+    0%, 100% { opacity: 0.45; }
+    50% { opacity: 1; filter: drop-shadow(0 0 6px currentColor); }
+  }
+  .admin h2 { margin-bottom: 16px; text-align: center; color: #fff; }
   .admin label { display: block; font-size: 12px; color: #94a3b8; margin: 8px 0 4px; }
   .admin input, .admin select { background: #0f172a; color: #fff; border-color: #475569; }
   .picker { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
@@ -306,7 +328,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
   .btn-sm { padding: 8px 12px; font-size: 13px; }
   .ok { color: #4ade80; margin-top: 10px; }
 
-  /* ================= ЛУЖАЙКА И ОВЕЧКА ================= */
+  /* ================= СНЕЖНАЯ ПОЛЯНА И ОВЕЧКА ================= */
   .meadow {
     position: fixed;
     left: 0;
@@ -314,46 +336,49 @@ HTML_PAGE = r"""<!DOCTYPE html>
     bottom: 0;
     height: 220px;
     pointer-events: none;
-    z-index: 1;
+    z-index: 3;
     overflow: hidden;
   }
-  .hill {
+  .snowdrift-back {
     position: absolute;
-    bottom: -40px;
+    bottom: -55px;
     left: -10%;
     width: 120%;
-    height: 180px;
-    background: radial-gradient(ellipse at 50% 0%, #c8f0d2 0%, #9be0b0 70%);
+    height: 170px;
+    background: radial-gradient(ellipse at 50% 0%, #ffffff 0%, #dce9fb 65%, #c3d9f6 100%);
     border-radius: 50% 50% 0 0;
-    box-shadow: inset 0 12px 24px rgba(255,255,255,0.5);
+    opacity: 0.9;
   }
-  .hill-2 {
+  .snowdrift-front {
     position: absolute;
-    bottom: -60px;
+    bottom: -65px;
     left: -5%;
     width: 110%;
-    height: 140px;
-    background: radial-gradient(ellipse at 50% 0%, #e3f9e8 0%, #b7ebc6 80%);
+    height: 145px;
+    background: radial-gradient(ellipse at 50% 0%, #ffffff 0%, #e8f1fd 70%, #d2e3fa 100%);
     border-radius: 50% 50% 0 0;
-    opacity: 0.85;
+    box-shadow: inset 0 12px 24px rgba(255,255,255,0.9);
   }
-  .cloud {
+  .snow-sparkle {
     position: absolute;
-    background: rgba(255,255,255,0.75);
-    border-radius: 999px;
-    filter: blur(1px);
+    width: 6px;
+    height: 6px;
+    background: #fff;
+    border-radius: 50%;
+    box-shadow: 0 0 8px #fff;
+    opacity: 0.8;
   }
 
   #sheepActor {
     position: absolute;
-    bottom: 24px;
+    bottom: 20px;
     left: 120px;
-    width: 170px;
-    height: 155px;
+    width: 175px;
+    height: 165px;
     pointer-events: auto;
     cursor: pointer;
     will-change: transform;
-    z-index: 5;
+    z-index: 6;
     user-select: none;
   }
   .sheep-dir {
@@ -369,49 +394,30 @@ HTML_PAGE = r"""<!DOCTYPE html>
     transition: transform 0.35s cubic-bezier(.34,1.56,.64,1);
   }
 
-  /* Состояния позы */
-  .state-sit .sheep-rig {
-    transform: translateY(14px) scaleY(0.87) scaleX(1.07);
-  }
-  .state-sit .leg-back-l, .state-sit .leg-back-r {
-    opacity: 0;
-  }
-  .state-sit .leg-front-l, .state-sit .leg-front-r {
-    transform: translateY(-8px) scaleY(0.7);
-  }
+  .state-sit .sheep-rig { transform: translateY(14px) scaleY(0.87) scaleX(1.07); }
+  .state-sit .leg-back-l, .state-sit .leg-back-r { opacity: 0; }
+  .state-sit .leg-front-l, .state-sit .leg-front-r { transform: translateY(-8px) scaleY(0.7); }
 
-  .state-lie .sheep-rig {
-    transform: translateY(30px) scaleY(0.74) scaleX(1.16);
-  }
+  .state-lie .sheep-rig { transform: translateY(30px) scaleY(0.74) scaleX(1.16); }
   .state-lie .leg-back-l, .state-lie .leg-back-r,
-  .state-lie .leg-front-l, .state-lie .leg-front-r {
-    opacity: 0;
-  }
+  .state-lie .leg-front-l, .state-lie .leg-front-r { opacity: 0; }
 
   .state-sleep .sheep-rig {
     transform: translateY(32px) scaleY(0.72) scaleX(1.18);
     animation: breathe 2.4s ease-in-out infinite;
   }
   .state-sleep .leg-back-l, .state-sleep .leg-back-r,
-  .state-sleep .leg-front-l, .state-sleep .leg-front-r {
-    opacity: 0;
-  }
+  .state-sleep .leg-front-l, .state-sleep .leg-front-r { opacity: 0; }
 
-  .state-jump .sheep-rig {
-    animation: jumpBounce 0.65s cubic-bezier(.34,1.56,.64,1);
-  }
+  .state-jump .sheep-rig { animation: jumpBounce 0.65s cubic-bezier(.34,1.56,.64,1); }
 
-  .state-walk .sheep-rig {
-    animation: walkBob 0.38s ease-in-out infinite;
-  }
+  .state-walk .sheep-rig { animation: walkBob 0.38s ease-in-out infinite; }
   .state-walk .leg-front-l { animation: legStep 0.38s infinite; }
   .state-walk .leg-front-r { animation: legStep 0.38s infinite reverse; }
   .state-walk .leg-back-l { animation: legStep 0.38s infinite reverse; }
   .state-walk .leg-back-r { animation: legStep 0.38s infinite; }
 
-  .state-run .sheep-rig {
-    animation: runBob 0.22s ease-in-out infinite;
-  }
+  .state-run .sheep-rig { animation: runBob 0.22s ease-in-out infinite; }
   .state-run .leg-front-l { animation: legStepFast 0.22s infinite; }
   .state-run .leg-front-r { animation: legStepFast 0.22s infinite reverse; }
   .state-run .leg-back-l { animation: legStepFast 0.22s infinite reverse; }
@@ -444,30 +450,25 @@ HTML_PAGE = r"""<!DOCTYPE html>
     50% { transform: rotate(22deg); }
   }
 
-  /* Глаза: открытые / счастливые / сонные */
   .eyes-happy, .eyes-sleepy { opacity: 0; }
   .state-jump .eyes-open, .state-happy .eyes-open { opacity: 0; }
   .state-jump .eyes-happy, .state-happy .eyes-happy { opacity: 1; }
   .state-sleep .eyes-open { opacity: 0; }
   .state-sleep .eyes-sleepy { opacity: 1; }
 
-  /* Облачка Zzz */
   .zzz {
     position: absolute;
-    top: 2px;
-    right: 8px;
+    top: -2px;
+    right: 16px;
     font-weight: 800;
-    color: #7c6bc4;
+    color: #fff;
+    text-shadow: 0 1px 4px #3b5998;
     opacity: 0;
     pointer-events: none;
     font-size: 16px;
-    text-shadow: 0 1px 0 #fff;
   }
   .state-sleep .zzz { opacity: 1; }
-  .state-sleep .zzz span {
-    display: inline-block;
-    animation: floatZ 2.2s ease-in-out infinite;
-  }
+  .state-sleep .zzz span { display: inline-block; animation: floatZ 2.2s ease-in-out infinite; }
   .state-sleep .zzz span:nth-child(2) { animation-delay: .5s; font-size: 19px; }
   .state-sleep .zzz span:nth-child(3) { animation-delay: 1s; font-size: 22px; }
   @keyframes floatZ {
@@ -491,8 +492,10 @@ HTML_PAGE = r"""<!DOCTYPE html>
 </head>
 <body>
 
+<canvas id="snowCanvas"></canvas>
+
 <div class="container">
-  <h1>📊 Оценки ученика — 2А класс</h1>
+  <h1>❄️ Оценки ученика — 2А класс 🎄</h1>
 
   <div class="box" id="searchBox">
     <label style="font-weight:600;display:block;margin-bottom:8px;">Введите фамилию ребёнка:</label>
@@ -506,6 +509,26 @@ HTML_PAGE = r"""<!DOCTYPE html>
   <div id="results"></div>
 
   <div id="adminPanel" class="admin">
+    <!-- Новогодняя гирлянда -->
+    <div class="garland-wrap">
+      <svg viewBox="0 0 900 74" width="100%" height="64" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M 0 12 Q 225 62 450 16 Q 675 62 900 12" fill="none" stroke="#475569" stroke-width="3"/>
+        <g>
+          <circle cx="70" cy="27" r="8" fill="#ff4d4d" class="bulb" style="animation-delay: 0s; color:#ff4d4d;"/>
+          <circle cx="145" cy="36" r="8" fill="#ffd166" class="bulb" style="animation-delay: .25s; color:#ffd166;"/>
+          <circle cx="220" cy="42" r="8" fill="#06d6a0" class="bulb" style="animation-delay: .5s; color:#06d6a0;"/>
+          <circle cx="295" cy="43" r="8" fill="#4cc9f0" class="bulb" style="animation-delay: .75s; color:#4cc9f0;"/>
+          <circle cx="370" cy="37" r="8" fill="#f72585" class="bulb" style="animation-delay: 1s; color:#f72585;"/>
+          <circle cx="450" cy="25" r="8" fill="#ffd166" class="bulb" style="animation-delay: 1.25s; color:#ffd166;"/>
+          <circle cx="530" cy="37" r="8" fill="#06d6a0" class="bulb" style="animation-delay: 1.5s; color:#06d6a0;"/>
+          <circle cx="605" cy="43" r="8" fill="#ff4d4d" class="bulb" style="animation-delay: 1.75s; color:#ff4d4d;"/>
+          <circle cx="680" cy="43" r="8" fill="#4cc9f0" class="bulb" style="animation-delay: 2s; color:#4cc9f0;"/>
+          <circle cx="755" cy="36" r="8" fill="#f72585" class="bulb" style="animation-delay: .35s; color:#f72585;"/>
+          <circle cx="830" cy="27" r="8" fill="#ffd166" class="bulb" style="animation-delay: .7s; color:#ffd166;"/>
+        </g>
+      </svg>
+    </div>
+
     <h2>🛠 Админка — выставление оценок</h2>
     <label>Фамилия ученика (выбери из списка или впиши новую):</label>
     <div class="row">
@@ -529,114 +552,136 @@ HTML_PAGE = r"""<!DOCTYPE html>
   </div>
 </div>
 
-<!-- Лужайка с овечкой -->
+<!-- Снежная поляна с овечкой -->
 <div class="meadow" id="meadow">
-  <div class="cloud" style="width:120px;height:44px;top:18px;left:12%;opacity:.55;"></div>
-  <div class="cloud" style="width:90px;height:34px;top:45px;left:72%;opacity:.45;"></div>
-  <div class="hill-2"></div>
-  <div class="hill"></div>
+  <div class="snowdrift-back"></div>
+  <div class="snowdrift-front"></div>
+  <div class="snow-sparkle" style="left:15%;bottom:52px;"></div>
+  <div class="snow-sparkle" style="left:42%;bottom:38px;"></div>
+  <div class="snow-sparkle" style="left:68%;bottom:64px;"></div>
+  <div class="snow-sparkle" style="left:85%;bottom:44px;"></div>
 
   <div id="sheepActor" title="Нажми на овечку!">
     <div class="sheep-dir" id="sheepDir">
       <div class="sheep-rig" id="sheepRig">
         <div class="zzz"><span>z</span><span>z</span><span>Z</span></div>
-        <!-- SVG-овечка в пастельном стиле -->
-        <svg viewBox="0 0 220 200" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+
+        <!-- Овечка в стиле референса + новогодняя шапка -->
+        <svg viewBox="0 0 220 215" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
           <defs>
-            <radialGradient id="eyeGrad" cx="50%" cy="35%" r="65%">
-              <stop offset="0%" stop-color="#3d2323"/>
-              <stop offset="55%" stop-color="#4e2a26"/>
-              <stop offset="100%" stop-color="#ff9c52"/>
+            <radialGradient id="eyeGrad" cx="50%" cy="32%" r="68%">
+              <stop offset="0%" stop-color="#2c1919"/>
+              <stop offset="52%" stop-color="#5c2c24"/>
+              <stop offset="100%" stop-color="#ffaa5c"/>
             </radialGradient>
             <linearGradient id="hornGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="#ffe3be"/>
-              <stop offset="100%" stop-color="#f4ae78"/>
+              <stop offset="0%" stop-color="#ffe5c4"/>
+              <stop offset="55%" stop-color="#f9c58e"/>
+              <stop offset="100%" stop-color="#eea467"/>
             </linearGradient>
-            <linearGradient id="woolGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stop-color="#fffaf0"/>
-              <stop offset="100%" stop-color="#f8dec6"/>
+            <radialGradient id="woolGrad" cx="50%" cy="35%" r="70%">
+              <stop offset="0%" stop-color="#fffdf9"/>
+              <stop offset="70%" stop-color="#fdf0e2"/>
+              <stop offset="100%" stop-color="#f6d8be"/>
+            </radialGradient>
+            <linearGradient id="hatGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#ef233c"/>
+              <stop offset="100%" stop-color="#b51226"/>
             </linearGradient>
           </defs>
 
           <!-- Задние ножки -->
-          <g class="leg-back-l" style="transform-origin: 78px 168px;">
-            <rect x="68" y="156" width="20" height="26" rx="9" fill="#f6b885"/>
-            <ellipse cx="78" cy="180" rx="10" ry="5" fill="#e5935c"/>
+          <g class="leg-back-l" style="transform-origin: 76px 176px;">
+            <path d="M64 168 Q64 192 76 192 Q88 192 88 168 Z" fill="#f7b482"/>
+            <ellipse cx="76" cy="190" rx="11" ry="4.5" fill="#e58f57"/>
           </g>
-          <g class="leg-back-r" style="transform-origin: 142px 168px;">
-            <rect x="132" y="156" width="20" height="26" rx="9" fill="#f6b885"/>
-            <ellipse cx="142" cy="180" rx="10" ry="5" fill="#e5935c"/>
-          </g>
-
-          <!-- Основное облако шерсти (тело) -->
-          <g>
-            <circle cx="110" cy="132" r="56" fill="url(#woolGrad)" stroke="#ebd0b7" stroke-width="1.5"/>
-            <circle cx="64" cy="128" r="36" fill="url(#woolGrad)" stroke="#ebd0b7" stroke-width="1.2"/>
-            <circle cx="156" cy="128" r="36" fill="url(#woolGrad)" stroke="#ebd0b7" stroke-width="1.2"/>
-            <circle cx="84" cy="158" r="28" fill="url(#woolGrad)"/>
-            <circle cx="136" cy="158" r="28" fill="url(#woolGrad)"/>
-            <circle cx="110" cy="156" r="30" fill="url(#woolGrad)"/>
-            <circle cx="110" cy="112" r="42" fill="url(#woolGrad)"/>
+          <g class="leg-back-r" style="transform-origin: 144px 176px;">
+            <path d="M132 168 Q132 192 144 192 Q156 192 156 168 Z" fill="#f7b482"/>
+            <ellipse cx="144" cy="190" rx="11" ry="4.5" fill="#e58f57"/>
           </g>
 
-          <!-- Рожки (завитки) -->
+          <!-- Круглое пушистое тело -->
           <g>
-            <path d="M44 86 C18 86, 12 116, 34 126 C44 130, 54 122, 50 110 C47 102, 34 102, 34 112"
-                  fill="none" stroke="url(#hornGrad)" stroke-width="18" stroke-linecap="round"/>
-            <path d="M176 86 C202 86, 208 116, 186 126 C176 130, 166 122, 170 110 C173 102, 186 102, 186 112"
-                  fill="none" stroke="url(#hornGrad)" stroke-width="18" stroke-linecap="round"/>
+            <circle cx="110" cy="132" r="68" fill="url(#woolGrad)" stroke="#ecd2b9" stroke-width="1.5"/>
+            <circle cx="52" cy="126" r="38" fill="url(#woolGrad)" stroke="#ecd2b9" stroke-width="1.2"/>
+            <circle cx="168" cy="126" r="38" fill="url(#woolGrad)" stroke="#ecd2b9" stroke-width="1.2"/>
+            <circle cx="64" cy="164" r="30" fill="url(#woolGrad)"/>
+            <circle cx="156" cy="164" r="30" fill="url(#woolGrad)"/>
+            <circle cx="110" cy="168" r="34" fill="url(#woolGrad)"/>
+            <circle cx="110" cy="108" r="56" fill="url(#woolGrad)"/>
           </g>
 
-          <!-- Шапка из пушистой шерсти сверху -->
+          <!-- Завитки-рожки по бокам -->
           <g>
-            <circle cx="110" cy="44" r="34" fill="url(#woolGrad)" stroke="#ebd0b7" stroke-width="1.4"/>
-            <circle cx="78" cy="60" r="28" fill="url(#woolGrad)" stroke="#ebd0b7" stroke-width="1.2"/>
-            <circle cx="142" cy="60" r="28" fill="url(#woolGrad)" stroke="#ebd0b7" stroke-width="1.2"/>
-            <circle cx="110" cy="64" r="30" fill="url(#woolGrad)"/>
+            <path d="M40 84 C8 84, 4 126, 34 136 C48 140, 60 128, 54 113 C50 103, 34 104, 36 116"
+                  fill="none" stroke="url(#hornGrad)" stroke-width="22" stroke-linecap="round"/>
+            <path d="M180 84 C212 84, 216 126, 186 136 C172 140, 160 128, 166 113 C170 103, 186 104, 184 116"
+                  fill="none" stroke="url(#hornGrad)" stroke-width="22" stroke-linecap="round"/>
+          </g>
+
+          <!-- Шапка новогодняя (сзади/сверху на шерсти) -->
+          <g>
+            <!-- Конус шапки -->
+            <path d="M76 44 Q102 4 162 16 Q142 32 154 48 Z" fill="url(#hatGrad)"/>
+            <!-- Складка-тень -->
+            <path d="M90 38 Q118 16 152 24" fill="none" stroke="#9e0b1c" stroke-width="3" opacity="0.35" stroke-linecap="round"/>
+            <!-- Белый пушистый отворот -->
+            <path d="M66 48 Q76 34 108 33 Q140 32 158 46 Q162 56 146 58 Q112 52 78 58 Q62 58 66 48 Z"
+                  fill="#ffffff" stroke="#e3eefc" stroke-width="1.5"/>
+            <!-- Помпон -->
+            <circle cx="164" cy="17" r="12" fill="#ffffff" stroke="#dbe8fa" stroke-width="1.5"/>
+          </g>
+
+          <!-- Пушистая чёлка/макушка -->
+          <g>
+            <circle cx="110" cy="54" r="30" fill="url(#woolGrad)" stroke="#ecd2b9" stroke-width="1.2"/>
+            <circle cx="82" cy="68" r="24" fill="url(#woolGrad)"/>
+            <circle cx="138" cy="68" r="24" fill="url(#woolGrad)"/>
+            <circle cx="110" cy="72" r="26" fill="url(#woolGrad)"/>
           </g>
 
           <!-- Мордочка -->
-          <ellipse cx="110" cy="104" rx="46" ry="38" fill="#fff3e4" stroke="#f2d6bc" stroke-width="1.5"/>
+          <ellipse cx="110" cy="112" rx="44" ry="36" fill="#fff5e9" stroke="#f3d9c1" stroke-width="1.4"/>
 
           <!-- Румянец -->
-          <ellipse cx="77" cy="112" rx="10" ry="6" fill="#ff9e9e" opacity="0.55"/>
-          <ellipse cx="143" cy="112" rx="10" ry="6" fill="#ff9e9e" opacity="0.55"/>
+          <ellipse cx="77" cy="120" rx="10" ry="5.5" fill="#ff9999" opacity="0.55"/>
+          <ellipse cx="143" cy="120" rx="10" ry="5.5" fill="#ff9999" opacity="0.55"/>
 
-          <!-- Глаза (открытые) -->
+          <!-- Глаза открытые -->
           <g class="eyes-open">
-            <ellipse cx="88" cy="98" rx="12" ry="14" fill="url(#eyeGrad)"/>
-            <circle cx="84" cy="93" r="4.2" fill="#fff"/>
-            <circle cx="92" cy="102" r="2" fill="#fff" opacity="0.85"/>
+            <ellipse cx="89" cy="106" rx="11.5" ry="13.5" fill="url(#eyeGrad)"/>
+            <circle cx="85" cy="100" r="4" fill="#fff"/>
+            <circle cx="93" cy="111" r="2" fill="#fff" opacity="0.85"/>
 
-            <ellipse cx="132" cy="98" rx="12" ry="14" fill="url(#eyeGrad)"/>
-            <circle cx="128" cy="93" r="4.2" fill="#fff"/>
-            <circle cx="136" cy="102" r="2" fill="#fff" opacity="0.85"/>
+            <ellipse cx="131" cy="106" rx="11.5" ry="13.5" fill="url(#eyeGrad)"/>
+            <circle cx="127" cy="100" r="4" fill="#fff"/>
+            <circle cx="135" cy="111" r="2" fill="#fff" opacity="0.85"/>
           </g>
 
-          <!-- Глаза (счастливые ^ ^) -->
+          <!-- Глаза счастливые -->
           <g class="eyes-happy">
-            <path d="M77 100 Q88 88 99 100" fill="none" stroke="#4a2c2a" stroke-width="4" stroke-linecap="round"/>
-            <path d="M121 100 Q132 88 143 100" fill="none" stroke="#4a2c2a" stroke-width="4" stroke-linecap="round"/>
+            <path d="M78 108 Q89 96 100 108" fill="none" stroke="#4a2c2a" stroke-width="4" stroke-linecap="round"/>
+            <path d="M120 108 Q131 96 142 108" fill="none" stroke="#4a2c2a" stroke-width="4" stroke-linecap="round"/>
           </g>
 
-          <!-- Глаза (сонные/закрытые) -->
+          <!-- Глаза сонные -->
           <g class="eyes-sleepy">
-            <path d="M78 98 Q88 105 98 98" fill="none" stroke="#4a2c2a" stroke-width="3.6" stroke-linecap="round"/>
-            <path d="M122 98 Q132 105 142 98" fill="none" stroke="#4a2c2a" stroke-width="3.6" stroke-linecap="round"/>
+            <path d="M79 106 Q89 113 99 106" fill="none" stroke="#4a2c2a" stroke-width="3.6" stroke-linecap="round"/>
+            <path d="M121 106 Q131 113 141 106" fill="none" stroke="#4a2c2a" stroke-width="3.6" stroke-linecap="round"/>
           </g>
 
           <!-- Носик и улыбка -->
-          <circle cx="110" cy="108" r="2.2" fill="#8c5a4a"/>
-          <path d="M104 114 Q107 118 110 114 Q113 118 116 114" fill="none" stroke="#8c5a4a" stroke-width="2.2" stroke-linecap="round"/>
+          <circle cx="110" cy="115" r="2" fill="#8c5a4a"/>
+          <path d="M103 121 Q107 125 110 121 Q113 125 117 121" fill="none" stroke="#8c5a4a" stroke-width="2.2" stroke-linecap="round"/>
 
           <!-- Передние ножки -->
-          <g class="leg-front-l" style="transform-origin: 88px 172px;">
-            <rect x="79" y="160" width="20" height="26" rx="9" fill="#f6b885"/>
-            <ellipse cx="89" cy="184" rx="10" ry="5" fill="#e5935c"/>
+          <g class="leg-front-l" style="transform-origin: 88px 180px;">
+            <path d="M76 170 Q76 196 88 196 Q100 196 100 170 Z" fill="#f7b482"/>
+            <ellipse cx="88" cy="194" rx="11" ry="4.5" fill="#e58f57"/>
           </g>
-          <g class="leg-front-r" style="transform-origin: 132px 172px;">
-            <rect x="123" y="160" width="20" height="26" rx="9" fill="#f6b885"/>
-            <ellipse cx="133" cy="184" rx="10" ry="5" fill="#e5935c"/>
+          <g class="leg-front-r" style="transform-origin: 132px 180px;">
+            <path d="M120 170 Q120 196 132 196 Q144 196 144 170 Z" fill="#f7b482"/>
+            <ellipse cx="132" cy="194" rx="11" ry="4.5" fill="#e58f57"/>
           </g>
         </svg>
       </div>
@@ -645,11 +690,63 @@ HTML_PAGE = r"""<!DOCTYPE html>
 </div>
 
 <script>
-/* ================= ОВЕЧКА: АНИМАЦИЯ И ПОВЕДЕНИЕ ================= */
+/* ================= СНЕГОПАД ================= */
+const snowCanvas = document.getElementById('snowCanvas');
+const snowCtx = snowCanvas.getContext('2d');
+let snowflakes = [];
+
+function resizeSnow() {
+  snowCanvas.width = window.innerWidth;
+  snowCanvas.height = window.innerHeight;
+}
+window.addEventListener('resize', resizeSnow);
+resizeSnow();
+
+function initSnow() {
+  snowflakes = [];
+  const count = Math.min(140, Math.floor(window.innerWidth / 9));
+  for (let i = 0; i < count; i++) {
+    snowflakes.push({
+      x: Math.random() * window.innerWidth,
+      y: Math.random() * window.innerHeight,
+      r: 1.5 + Math.random() * 3.2,
+      speedY: 0.6 + Math.random() * 1.6,
+      speedX: -0.6 + Math.random() * 1.2,
+      alpha: 0.45 + Math.random() * 0.55,
+      phase: Math.random() * Math.PI * 2
+    });
+  }
+}
+initSnow();
+
+function drawSnow() {
+  snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+  for (const f of snowflakes) {
+    f.y += f.speedY;
+    f.phase += 0.015;
+    f.x += f.speedX + Math.sin(f.phase) * 0.45;
+
+    if (f.y > snowCanvas.height + 5) {
+      f.y = -5;
+      f.x = Math.random() * snowCanvas.width;
+    }
+    if (f.x > snowCanvas.width + 5) f.x = -5;
+    if (f.x < -5) f.x = snowCanvas.width + 5;
+
+    snowCtx.beginPath();
+    snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+    snowCtx.fillStyle = `rgba(255, 255, 255, ${f.alpha})`;
+    snowCtx.fill();
+  }
+  requestAnimationFrame(drawSnow);
+}
+drawSnow();
+
+/* ================= ОВЕЧКА ================= */
 const sheepActor = document.getElementById('sheepActor');
 const sheepDir = document.getElementById('sheepDir');
 let sheepX = 120;
-let sheepDirX = 1; // 1 вправо, -1 влево
+let sheepDirX = 1;
 let sheepState = 'idle';
 let targetX = 120;
 let stateTimer = null;
@@ -682,21 +779,12 @@ function nextRandomAction() {
       targetX = 40 + Math.random() * (maxSheepX() - 40);
       setSheepState('walk', 2600 + Math.random() * 1200);
     },
-    () => {
-      setSheepState('sit', 3200);
-    },
-    () => {
-      setSheepState('lie', 3600);
-    },
-    () => {
-      setSheepState('sleep', 4800);
-    },
-    () => {
-      setSheepState('jump', 750);
-    }
+    () => setSheepState('sit', 3200),
+    () => setSheepState('lie', 3600),
+    () => setSheepState('sleep', 4800),
+    () => setSheepState('jump', 750)
   ];
-  const pick = actions[Math.floor(Math.random() * actions.length)];
-  pick();
+  actions[Math.floor(Math.random() * actions.length)]();
 }
 
 function tickSheep() {
@@ -719,7 +807,7 @@ function spawnHearts() {
   for (let i = 0; i < 5; i++) {
     const h = document.createElement('div');
     h.className = 'heart-pop';
-    h.textContent = ['💗', '✨', '💛', '🌸', '💜'][i % 5];
+    h.textContent = ['❄️', '✨', '🎁', '💛', '⭐'][i % 5];
     h.style.left = (rect.left + 30 + Math.random() * 110) + 'px';
     h.style.top = (rect.top + 25 + Math.random() * 40) + 'px';
     document.body.appendChild(h);
@@ -794,7 +882,6 @@ async function searchStudent() {
     return;
   }
 
-  // Овечка бежит смотреть оценки
   targetX = Math.min(maxSheepX(), Math.max(40, window.innerWidth * 0.5 - 85));
   setSheepState('run', 1500);
 
@@ -1199,10 +1286,6 @@ def delete_student(surname):
         return jsonify({"ok": True})
     except Exception as e:
         return jsonify({"error": "db_error", "detail": str(e)}), 500
-
-
-if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 5000)))
 
 
 if __name__ == "__main__":
