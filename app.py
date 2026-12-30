@@ -18,7 +18,7 @@ def to_status(n):
         return None
     return "УСВ" if n >= 45 else "НУСВ"
 
-def make_subjects(eng_teacher, eng100, math100, rus100, lit100):
+def make_subjects(eng_teacher, eng100, math100, rus100, lit100, okr100):
     rows = []
     if eng100 is not None:
         rows.append((f"Английский язык ({eng_teacher})", eng100, to5(eng100), to_status(eng100)))
@@ -28,6 +28,9 @@ def make_subjects(eng_teacher, eng100, math100, rus100, lit100):
         rows.append(("Русский язык (Захарова Н.Д.)", rus100, to5(rus100), to_status(rus100)))
     if lit100 is not None:
         rows.append(("Литературное чтение (Захарова Н.Д.)", lit100, to5(lit100), to_status(lit100)))
+    if okr100 is not None:
+        rows.append(("Окружающий мир (Матвеева Н.В.)", okr100, to5(okr100), to_status(okr100)))
+    rows.append(("Физическая культура (С.Е. Шагинян)", None, None, "УСВ"))
     rows.append(("Технология (труд) (Бабайлова Е.А.)", None, None, "УСВ"))
     rows.append(("Изобразительное искусство (Бабайлова Е.А.)", None, None, "УСВ"))
     rows.append(("Музыка (Баталова Я.Р.)", None, None, "УСВ"))
@@ -35,32 +38,32 @@ def make_subjects(eng_teacher, eng100, math100, rus100, lit100):
 
 SEED_STUDENTS = {
     "Абдуллаева Виктория Алиевна": [("Итоговый статус", None, None, "выбыла")],
-    "Абызов Богдан Анатольевич": make_subjects("Лощинина Л.А.", 61, 35, 41, 73),
-    "Амелин Артём Константинович": make_subjects("Трубецких М.А.", 86, 71, 56, 62),
+    "Абызов Богдан Анатольевич": make_subjects("Лощинина Л.А.", 61, 35, 41, 73, 63),
+    "Амелин Артём Константинович": make_subjects("Трубецких М.А.", 86, 71, 56, 62, 69),
     "Белехов Тимофей Иванович": [("Итоговый статус", None, None, "выбыл")],
-    "Белобров Алексей Николаевич": make_subjects("Лощинина Л.А.", 82, 90, 82, 92),
-    "Васильев Лука Алексеевич": make_subjects("Трубецких М.А.", 94, 85, 79, 96),
-    "Васильева Мелания Константиновна": make_subjects("Лощинина Л.А.", 91, 58, 66, 88),
-    "Волога Юна Дмитриевна": make_subjects("Лощинина Л.А.", 62, 77, 84, 96),
-    "Гарина Ева Константиновна": make_subjects("Трубецких М.А.", 94, 76, 93, 93),
-    "Гринев Алексей Николаевич": make_subjects("Трубецких М.А.", 60, 64, 51, 65),
-    "Дивиш Лаура Лукашевна": make_subjects("Трубецких М.А.", 53, 64, 79, 94),
-    "Душутин Михаил Юрьевич": make_subjects("Лощинина Л.А.", 84, 66, 50, 68),
-    "Иванов Тимур Максимович": make_subjects("Трубецких М.А.", 61, 72, 48, 78),
-    "Кельман Оливия Артемовна": make_subjects("Трубецких М.А.", 100, 99, 99, 96),
-    "Ким Анастасия Дмитриевна": make_subjects("Трубецких М.А.", 98, 89, 72, 92),
-    "Куркина Ева Андреевна": make_subjects("Лощинина Л.А.", 84, 79, 81, 93),
-    "Лупова Дарья Артемовна": make_subjects("Лощинина Л.А.", 78, 81, 87, 92),
-    "Малышева Есения Алексеевна": make_subjects("Трубецких М.А.", 46, 80, 74, 53),
-    "Пронин Светослав Алексеевич": make_subjects("Лощинина Л.А.", 75, 88, 84, 92),
-    "Сидорова Полина Александровна": make_subjects("Лощинина Л.А.", 75, 69, 69, 78),
-    "Стрельчик Григорий Иванович": make_subjects("Лощинина Л.А.", 94, 85, 90, 72),
-    "Тарасов Мирон Алексеевич": make_subjects("Лощинина Л.А.", 83, 45, 69, 90),
-    "Трушин Никита Антонович": make_subjects("Лощинина Л.А.", 92, 78, 79, 82),
-    "Украинская Варвара Денисовна": make_subjects("Трубецких М.А.", 63, 61, 70, 94),
-    "Фирсова Глафира Викторовна": make_subjects("Трубецких М.А.", 92, 91, 96, 94),
+    "Белобров Алексей Николаевич": make_subjects("Лощинина Л.А.", 82, 90, 82, 92, 91),
+    "Васильев Лука Алексеевич": make_subjects("Трубецких М.А.", 94, 85, 79, 96, 83),
+    "Васильева Мелания Константиновна": make_subjects("Лощинина Л.А.", 91, 58, 66, 88, 75),
+    "Волога Юна Дмитриевна": make_subjects("Лощинина Л.А.", 62, 77, 84, 96, 91),
+    "Гарина Ева Константиновна": make_subjects("Трубецких М.А.", 94, 76, 93, 93, 87),
+    "Гринев Алексей Николаевич": make_subjects("Трубецких М.А.", 60, 64, 51, 65, 84),
+    "Дивиш Лаура Лукашевна": make_subjects("Трубецких М.А.", 53, 64, 79, 94, 81),
+    "Душутин Михаил Юрьевич": make_subjects("Лощинина Л.А.", 84, 66, 50, 68, 75),
+    "Иванов Тимур Максимович": make_subjects("Трубецких М.А.", 61, 72, 48, 78, 80),
+    "Кельман Оливия Артемовна": make_subjects("Трубецких М.А.", 100, 99, 99, 96, 92),
+    "Ким Анастасия Дмитриевна": make_subjects("Трубецких М.А.", 98, 89, 72, 92, 80),
+    "Куркина Ева Андреевна": make_subjects("Лощинина Л.А.", 84, 79, 81, 93, 75),
+    "Лупова Дарья Артемовна": make_subjects("Лощинина Л.А.", 78, 81, 87, 92, 91),
+    "Малышева Есения Алексеевна": make_subjects("Трубецких М.А.", 46, 80, 74, 53, 68),
+    "Пронин Светослав Алексеевич": make_subjects("Лощинина Л.А.", 75, 88, 84, 92, 86),
+    "Сидорова Полина Александровна": make_subjects("Лощинина Л.А.", 75, 69, 69, 78, 67),
+    "Стрельчик Григорий Иванович": make_subjects("Лощинина Л.А.", 94, 85, 90, 72, 80),
+    "Тарасов Мирон Алексеевич": make_subjects("Лощинина Л.А.", 83, 45, 69, 90, 65),
+    "Трушин Никита Антонович": make_subjects("Лощинина Л.А.", 92, 78, 79, 82, 80),
+    "Украинская Варвара Денисовна": make_subjects("Трубецких М.А.", 63, 61, 70, 94, 72),
+    "Фирсова Глафира Викторовна": make_subjects("Трубецких М.А.", 92, 91, 96, 94, 95),
     "Царненко Сергей Витальевич": [("Итоговый статус", None, None, "выбыл")],
-    "Шевченко Татьяна Андреевна": make_subjects("Трубецких М.А.", 67, 67, 63, 76),
+    "Шевченко Татьяна Андреевна": make_subjects("Трубецких М.А.", 67, 67, 63, 76, 83),
 }
 
 DEFAULT_SUBJECTS = [
@@ -69,6 +72,8 @@ DEFAULT_SUBJECTS = [
     "Математика (Матвеева Н.В.)",
     "Русский язык (Захарова Н.Д.)",
     "Литературное чтение (Захарова Н.Д.)",
+    "Окружающий мир (Матвеева Н.В.)",
+    "Физическая культура (С.Е. Шагинян)",
     "Технология (труд) (Бабайлова Е.А.)",
     "Изобразительное искусство (Бабайлова Е.А.)",
     "Музыка (Баталова Я.Р.)",
@@ -121,7 +126,7 @@ def ensure_db():
             value TEXT
         )
     """)
-    cur.execute("SELECT value FROM app_meta WHERE key = 'seed_v3'")
+    cur.execute("SELECT value FROM app_meta WHERE key = 'seed_v4'")
     seeded = cur.fetchone()
     if not seeded:
         for student, rows in SEED_STUDENTS.items():
@@ -130,12 +135,9 @@ def ensure_db():
                     INSERT INTO student_grades_v2
                     (student, year, quarter, subject, grade100, grade5, status)
                     VALUES (%s, 1, 2, %s, %s, %s, %s)
-                    ON CONFLICT (student, year, quarter, subject) DO UPDATE SET
-                        grade100 = EXCLUDED.grade100,
-                        grade5 = EXCLUDED.grade5,
-                        status = EXCLUDED.status
+                    ON CONFLICT (student, year, quarter, subject) DO NOTHING
                 """, (student, subj, g100, g5, st))
-        cur.execute("INSERT INTO app_meta (key, value) VALUES ('seed_v3', '1') ON CONFLICT DO NOTHING")
+        cur.execute("INSERT INTO app_meta (key, value) VALUES ('seed_v4', '1') ON CONFLICT DO NOTHING")
     conn.commit()
     cur.close()
     conn.close()
@@ -194,7 +196,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
   <div class="box" id="searchBox">
     <label style="font-weight:600;display:block;margin-bottom:8px;">Введите фамилию ребёнка:</label>
     <div class="row">
-      <input id="surname" type="text" placeholder="Например: Кельман" autocomplete="off" style="flex:1;">
+      <input id="surname" type="text" placeholder="Например: Петров" autocomplete="off" style="flex:1;">
       <button onclick="searchStudent()">Показать оценки</button>
     </div>
     <div id="error" class="err"></div>
@@ -206,7 +208,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
     <h2>🛠 Админка — выставление оценок</h2>
     <label>Фамилия ученика (выбери из списка или впиши новую):</label>
     <div class="row">
-      <input id="adminSurname" list="studentList" placeholder="Например: Кельман" onchange="loadAdminStudent()" style="flex:1;">
+      <input id="adminSurname" list="studentList" placeholder="Например: Петров" onchange="loadAdminStudent()" style="flex:1;">
       <datalist id="studentList"></datalist>
       <button onclick="loadAdminStudent()">Загрузить</button>
     </div>
@@ -233,6 +235,8 @@ const DEFAULT_SUBJECTS = [
   "Математика (Матвеева Н.В.)",
   "Русский язык (Захарова Н.Д.)",
   "Литературное чтение (Захарова Н.Д.)",
+  "Окружающий мир (Матвеева Н.В.)",
+  "Физическая культура (С.Е. Шагинян)",
   "Технология (труд) (Бабайлова Е.А.)",
   "Изобразительное искусство (Бабайлова Е.А.)",
   "Музыка (Баталова Я.Р.)"
@@ -653,6 +657,10 @@ def delete_student(surname):
         conn.commit(); cur.close(); conn.close()
         return jsonify({"ok": True})
     except Exception as e:
+        return jsonify({"error": "db_error", "detail": str(e)}), 500
+
+if __name__ == "__main__":
+    app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 5000)))
         return jsonify({"error": "db_error", "detail": str(e)}), 500
 
 if __name__ == "__main__":
