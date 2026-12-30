@@ -165,46 +165,332 @@ HTML_PAGE = r"""<!DOCTYPE html>
 <title>Оценки ученика — 2А</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: 'Segoe UI', system-ui, sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; padding: 20px; color: #333; }
-  .container { max-width: 1000px; margin: 0 auto; }
-  h1 { color: #fff; text-align: center; margin-bottom: 24px; font-size: 26px; }
-  .box { background: #fff; border-radius: 16px; padding: 24px; box-shadow: 0 10px 30px rgba(0,0,0,.2); margin-bottom: 20px; }
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: linear-gradient(180deg, #b8c6ff 0%, #dcd0ff 42%, #ffe8d6 75%, #d8f3dc 100%);
+    min-height: 100vh;
+    padding: 20px 20px 240px;
+    color: #333;
+    overflow-x: hidden;
+    position: relative;
+  }
+  .container { max-width: 1000px; margin: 0 auto; position: relative; z-index: 2; }
+  h1 {
+    color: #4a3b6e;
+    text-align: center;
+    margin-bottom: 24px;
+    font-size: 28px;
+    text-shadow: 0 2px 8px rgba(255,255,255,.7);
+  }
+  .box {
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(8px);
+    border-radius: 20px;
+    padding: 24px;
+    box-shadow: 0 12px 32px rgba(118, 75, 162, 0.16);
+    margin-bottom: 20px;
+    border: 1px solid rgba(255,255,255,0.8);
+  }
   .row { display: flex; gap: 12px; flex-wrap: wrap; }
-  input, select { padding: 10px 12px; border: 2px solid #e0e0e0; border-radius: 10px; font-size: 15px; width: 100%; }
-  button { padding: 12px 22px; background: #667eea; color: #fff; border: none; border-radius: 10px; font-size: 15px; font-weight: 600; cursor: pointer; }
-  button:hover { background: #5568d3; }
+  input, select {
+    padding: 12px 14px;
+    border: 2px solid #e6dcf5;
+    border-radius: 12px;
+    font-size: 15px;
+    width: 100%;
+    background: #fff;
+    transition: border-color .2s, box-shadow .2s;
+  }
+  input:focus, select:focus {
+    outline: none;
+    border-color: #b39ddb;
+    box-shadow: 0 0 0 3px rgba(179, 157, 219, 0.25);
+  }
+  button {
+    padding: 12px 24px;
+    background: linear-gradient(135deg, #9c88ff 0%, #7d6ce8 100%);
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform .15s, box-shadow .2s;
+    box-shadow: 0 4px 12px rgba(125, 108, 232, 0.3);
+  }
+  button:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(125, 108, 232, 0.4);
+  }
   .err { color: #e74c3c; margin-top: 10px; font-size: 14px; }
-  .year-block { background: #fff; border-radius: 16px; padding: 20px; margin-bottom: 16px; box-shadow: 0 4px 12px rgba(0,0,0,.1); }
-  .year-title { font-size: 18px; font-weight: 700; margin-bottom: 14px; color: #667eea; border-bottom: 2px solid #f0f0f0; padding-bottom: 8px; }
-  .quarters { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px,1fr)); gap: 12px; }
-  .q-card { background: #f8f9ff; border-radius: 12px; padding: 14px; border: 1px solid #e8eaf6; }
-  .q-label { font-size: 14px; font-weight: 700; color: #555; margin-bottom: 8px; }
+  .year-block {
+    background: rgba(255,255,255,0.94);
+    border-radius: 20px;
+    padding: 20px;
+    margin-bottom: 16px;
+    box-shadow: 0 8px 24px rgba(118,75,162,0.1);
+  }
+  .year-title {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 14px;
+    color: #6c5ce7;
+    border-bottom: 2px solid #f1ebff;
+    padding-bottom: 8px;
+  }
+  .quarters {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    gap: 14px;
+  }
+  .q-card {
+    background: #fbf9ff;
+    border-radius: 14px;
+    padding: 14px;
+    border: 1px solid #ede6ff;
+  }
+  .q-label { font-size: 14px; font-weight: 700; color: #5a4a7a; margin-bottom: 8px; }
   table { width: 100%; border-collapse: collapse; font-size: 13px; }
-  th, td { padding: 6px 4px; border-bottom: 1px solid #e5e7eb; text-align: left; }
-  th { color: #888; font-weight: 600; }
-  td.num { font-weight: 700; color: #667eea; white-space: nowrap; }
-  .badge { display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+  th, td { padding: 6px 4px; border-bottom: 1px solid #efeaf8; text-align: left; }
+  th { color: #8c82a6; font-weight: 600; }
+  td.num { font-weight: 700; color: #6c5ce7; white-space: nowrap; }
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
   .ysv { background: #d4f5dd; color: #1e7e34; }
   .nysv { background: #ffe0e0; color: #c0392b; }
   .left { background: #eee; color: #666; }
-  .sub-summary { margin-top: 8px; font-size: 12px; color: #666; background: #eef1ff; padding: 6px 8px; border-radius: 8px; }
-  .admin { display: none; background: #1e293b; color: #e2e8f0; border-radius: 16px; padding: 24px; }
+  .sub-summary {
+    margin-top: 8px;
+    font-size: 12px;
+    color: #5a4a7a;
+    background: #f0ebff;
+    padding: 6px 10px;
+    border-radius: 8px;
+  }
+
+  /* Админка */
+  .admin {
+    display: none;
+    background: #1e293b;
+    color: #e2e8f0;
+    border-radius: 20px;
+    padding: 24px;
+    box-shadow: 0 12px 32px rgba(0,0,0,.3);
+  }
   .admin.active { display: block; }
   .admin h2 { margin-bottom: 16px; text-align: center; }
   .admin label { display: block; font-size: 12px; color: #94a3b8; margin: 8px 0 4px; }
   .admin input, .admin select { background: #0f172a; color: #fff; border-color: #475569; }
   .picker { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
-  .picker button { background: #334155; padding: 8px 14px; font-size: 14px; }
+  .picker button { background: #334155; padding: 8px 14px; font-size: 14px; box-shadow: none; }
   .picker button.active { background: #6366f1; }
-  .subj-row { background: #334155; border-radius: 10px; padding: 12px; margin-bottom: 10px; display: grid; grid-template-columns: 2fr 1fr 1fr 1fr auto; gap: 8px; align-items: end; }
+  .subj-row {
+    background: #334155;
+    border-radius: 10px;
+    padding: 12px;
+    margin-bottom: 10px;
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr auto;
+    gap: 8px;
+    align-items: end;
+  }
   @media (max-width: 700px) { .subj-row { grid-template-columns: 1fr; } }
   .actions { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
-  .btn-gray { background: #64748b; }
+  .btn-gray { background: #64748b; box-shadow: none; }
   .btn-sm { padding: 8px 12px; font-size: 13px; }
   .ok { color: #4ade80; margin-top: 10px; }
+
+  /* ================= ЛУЖАЙКА И ОВЕЧКА ================= */
+  .meadow {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 220px;
+    pointer-events: none;
+    z-index: 1;
+    overflow: hidden;
+  }
+  .hill {
+    position: absolute;
+    bottom: -40px;
+    left: -10%;
+    width: 120%;
+    height: 180px;
+    background: radial-gradient(ellipse at 50% 0%, #c8f0d2 0%, #9be0b0 70%);
+    border-radius: 50% 50% 0 0;
+    box-shadow: inset 0 12px 24px rgba(255,255,255,0.5);
+  }
+  .hill-2 {
+    position: absolute;
+    bottom: -60px;
+    left: -5%;
+    width: 110%;
+    height: 140px;
+    background: radial-gradient(ellipse at 50% 0%, #e3f9e8 0%, #b7ebc6 80%);
+    border-radius: 50% 50% 0 0;
+    opacity: 0.85;
+  }
+  .cloud {
+    position: absolute;
+    background: rgba(255,255,255,0.75);
+    border-radius: 999px;
+    filter: blur(1px);
+  }
+
+  #sheepActor {
+    position: absolute;
+    bottom: 24px;
+    left: 120px;
+    width: 170px;
+    height: 155px;
+    pointer-events: auto;
+    cursor: pointer;
+    will-change: transform;
+    z-index: 5;
+    user-select: none;
+  }
+  .sheep-dir {
+    width: 100%;
+    height: 100%;
+    transform-origin: center bottom;
+    transition: transform 0.25s;
+  }
+  .sheep-rig {
+    width: 100%;
+    height: 100%;
+    transform-origin: 50% 92%;
+    transition: transform 0.35s cubic-bezier(.34,1.56,.64,1);
+  }
+
+  /* Состояния позы */
+  .state-sit .sheep-rig {
+    transform: translateY(14px) scaleY(0.87) scaleX(1.07);
+  }
+  .state-sit .leg-back-l, .state-sit .leg-back-r {
+    opacity: 0;
+  }
+  .state-sit .leg-front-l, .state-sit .leg-front-r {
+    transform: translateY(-8px) scaleY(0.7);
+  }
+
+  .state-lie .sheep-rig {
+    transform: translateY(30px) scaleY(0.74) scaleX(1.16);
+  }
+  .state-lie .leg-back-l, .state-lie .leg-back-r,
+  .state-lie .leg-front-l, .state-lie .leg-front-r {
+    opacity: 0;
+  }
+
+  .state-sleep .sheep-rig {
+    transform: translateY(32px) scaleY(0.72) scaleX(1.18);
+    animation: breathe 2.4s ease-in-out infinite;
+  }
+  .state-sleep .leg-back-l, .state-sleep .leg-back-r,
+  .state-sleep .leg-front-l, .state-sleep .leg-front-r {
+    opacity: 0;
+  }
+
+  .state-jump .sheep-rig {
+    animation: jumpBounce 0.65s cubic-bezier(.34,1.56,.64,1);
+  }
+
+  .state-walk .sheep-rig {
+    animation: walkBob 0.38s ease-in-out infinite;
+  }
+  .state-walk .leg-front-l { animation: legStep 0.38s infinite; }
+  .state-walk .leg-front-r { animation: legStep 0.38s infinite reverse; }
+  .state-walk .leg-back-l { animation: legStep 0.38s infinite reverse; }
+  .state-walk .leg-back-r { animation: legStep 0.38s infinite; }
+
+  .state-run .sheep-rig {
+    animation: runBob 0.22s ease-in-out infinite;
+  }
+  .state-run .leg-front-l { animation: legStepFast 0.22s infinite; }
+  .state-run .leg-front-r { animation: legStepFast 0.22s infinite reverse; }
+  .state-run .leg-back-l { animation: legStepFast 0.22s infinite reverse; }
+  .state-run .leg-back-r { animation: legStepFast 0.22s infinite; }
+
+  @keyframes breathe {
+    0%, 100% { transform: translateY(32px) scaleY(0.72) scaleX(1.18); }
+    50% { transform: translateY(30px) scaleY(0.76) scaleX(1.15); }
+  }
+  @keyframes walkBob {
+    0%, 100% { transform: translateY(0) rotate(-1.5deg); }
+    50% { transform: translateY(-5px) rotate(1.5deg); }
+  }
+  @keyframes runBob {
+    0%, 100% { transform: translateY(-2px) rotate(-3deg) scaleY(1.02); }
+    50% { transform: translateY(-12px) rotate(3deg) scaleY(0.96); }
+  }
+  @keyframes jumpBounce {
+    0% { transform: translateY(10px) scaleY(0.86) scaleX(1.1); }
+    35% { transform: translateY(-36px) scaleY(1.08) scaleX(0.95) rotate(-4deg); }
+    65% { transform: translateY(-28px) scaleY(1.04) scaleX(0.97) rotate(4deg); }
+    100% { transform: translateY(0) scaleY(1) scaleX(1); }
+  }
+  @keyframes legStep {
+    0%, 100% { transform: rotate(-12deg); }
+    50% { transform: rotate(12deg); }
+  }
+  @keyframes legStepFast {
+    0%, 100% { transform: rotate(-22deg); }
+    50% { transform: rotate(22deg); }
+  }
+
+  /* Глаза: открытые / счастливые / сонные */
+  .eyes-happy, .eyes-sleepy { opacity: 0; }
+  .state-jump .eyes-open, .state-happy .eyes-open { opacity: 0; }
+  .state-jump .eyes-happy, .state-happy .eyes-happy { opacity: 1; }
+  .state-sleep .eyes-open { opacity: 0; }
+  .state-sleep .eyes-sleepy { opacity: 1; }
+
+  /* Облачка Zzz */
+  .zzz {
+    position: absolute;
+    top: 2px;
+    right: 8px;
+    font-weight: 800;
+    color: #7c6bc4;
+    opacity: 0;
+    pointer-events: none;
+    font-size: 16px;
+    text-shadow: 0 1px 0 #fff;
+  }
+  .state-sleep .zzz { opacity: 1; }
+  .state-sleep .zzz span {
+    display: inline-block;
+    animation: floatZ 2.2s ease-in-out infinite;
+  }
+  .state-sleep .zzz span:nth-child(2) { animation-delay: .5s; font-size: 19px; }
+  .state-sleep .zzz span:nth-child(3) { animation-delay: 1s; font-size: 22px; }
+  @keyframes floatZ {
+    0% { transform: translate(0, 10px) scale(0.6); opacity: 0; }
+    30% { opacity: 1; }
+    100% { transform: translate(14px, -26px) scale(1.15); opacity: 0; }
+  }
+
+  .heart-pop {
+    position: fixed;
+    pointer-events: none;
+    font-size: 20px;
+    z-index: 99;
+    animation: heartUp 0.9s ease-out forwards;
+  }
+  @keyframes heartUp {
+    0% { transform: translateY(0) scale(0.6); opacity: 1; }
+    100% { transform: translateY(-55px) scale(1.3); opacity: 0; }
+  }
 </style>
 </head>
 <body>
+
 <div class="container">
   <h1>📊 Оценки ученика — 2А класс</h1>
 
@@ -243,7 +529,220 @@ HTML_PAGE = r"""<!DOCTYPE html>
   </div>
 </div>
 
+<!-- Лужайка с овечкой -->
+<div class="meadow" id="meadow">
+  <div class="cloud" style="width:120px;height:44px;top:18px;left:12%;opacity:.55;"></div>
+  <div class="cloud" style="width:90px;height:34px;top:45px;left:72%;opacity:.45;"></div>
+  <div class="hill-2"></div>
+  <div class="hill"></div>
+
+  <div id="sheepActor" title="Нажми на овечку!">
+    <div class="sheep-dir" id="sheepDir">
+      <div class="sheep-rig" id="sheepRig">
+        <div class="zzz"><span>z</span><span>z</span><span>Z</span></div>
+        <!-- SVG-овечка в пастельном стиле -->
+        <svg viewBox="0 0 220 200" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="eyeGrad" cx="50%" cy="35%" r="65%">
+              <stop offset="0%" stop-color="#3d2323"/>
+              <stop offset="55%" stop-color="#4e2a26"/>
+              <stop offset="100%" stop-color="#ff9c52"/>
+            </radialGradient>
+            <linearGradient id="hornGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#ffe3be"/>
+              <stop offset="100%" stop-color="#f4ae78"/>
+            </linearGradient>
+            <linearGradient id="woolGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#fffaf0"/>
+              <stop offset="100%" stop-color="#f8dec6"/>
+            </linearGradient>
+          </defs>
+
+          <!-- Задние ножки -->
+          <g class="leg-back-l" style="transform-origin: 78px 168px;">
+            <rect x="68" y="156" width="20" height="26" rx="9" fill="#f6b885"/>
+            <ellipse cx="78" cy="180" rx="10" ry="5" fill="#e5935c"/>
+          </g>
+          <g class="leg-back-r" style="transform-origin: 142px 168px;">
+            <rect x="132" y="156" width="20" height="26" rx="9" fill="#f6b885"/>
+            <ellipse cx="142" cy="180" rx="10" ry="5" fill="#e5935c"/>
+          </g>
+
+          <!-- Основное облако шерсти (тело) -->
+          <g>
+            <circle cx="110" cy="132" r="56" fill="url(#woolGrad)" stroke="#ebd0b7" stroke-width="1.5"/>
+            <circle cx="64" cy="128" r="36" fill="url(#woolGrad)" stroke="#ebd0b7" stroke-width="1.2"/>
+            <circle cx="156" cy="128" r="36" fill="url(#woolGrad)" stroke="#ebd0b7" stroke-width="1.2"/>
+            <circle cx="84" cy="158" r="28" fill="url(#woolGrad)"/>
+            <circle cx="136" cy="158" r="28" fill="url(#woolGrad)"/>
+            <circle cx="110" cy="156" r="30" fill="url(#woolGrad)"/>
+            <circle cx="110" cy="112" r="42" fill="url(#woolGrad)"/>
+          </g>
+
+          <!-- Рожки (завитки) -->
+          <g>
+            <path d="M44 86 C18 86, 12 116, 34 126 C44 130, 54 122, 50 110 C47 102, 34 102, 34 112"
+                  fill="none" stroke="url(#hornGrad)" stroke-width="18" stroke-linecap="round"/>
+            <path d="M176 86 C202 86, 208 116, 186 126 C176 130, 166 122, 170 110 C173 102, 186 102, 186 112"
+                  fill="none" stroke="url(#hornGrad)" stroke-width="18" stroke-linecap="round"/>
+          </g>
+
+          <!-- Шапка из пушистой шерсти сверху -->
+          <g>
+            <circle cx="110" cy="44" r="34" fill="url(#woolGrad)" stroke="#ebd0b7" stroke-width="1.4"/>
+            <circle cx="78" cy="60" r="28" fill="url(#woolGrad)" stroke="#ebd0b7" stroke-width="1.2"/>
+            <circle cx="142" cy="60" r="28" fill="url(#woolGrad)" stroke="#ebd0b7" stroke-width="1.2"/>
+            <circle cx="110" cy="64" r="30" fill="url(#woolGrad)"/>
+          </g>
+
+          <!-- Мордочка -->
+          <ellipse cx="110" cy="104" rx="46" ry="38" fill="#fff3e4" stroke="#f2d6bc" stroke-width="1.5"/>
+
+          <!-- Румянец -->
+          <ellipse cx="77" cy="112" rx="10" ry="6" fill="#ff9e9e" opacity="0.55"/>
+          <ellipse cx="143" cy="112" rx="10" ry="6" fill="#ff9e9e" opacity="0.55"/>
+
+          <!-- Глаза (открытые) -->
+          <g class="eyes-open">
+            <ellipse cx="88" cy="98" rx="12" ry="14" fill="url(#eyeGrad)"/>
+            <circle cx="84" cy="93" r="4.2" fill="#fff"/>
+            <circle cx="92" cy="102" r="2" fill="#fff" opacity="0.85"/>
+
+            <ellipse cx="132" cy="98" rx="12" ry="14" fill="url(#eyeGrad)"/>
+            <circle cx="128" cy="93" r="4.2" fill="#fff"/>
+            <circle cx="136" cy="102" r="2" fill="#fff" opacity="0.85"/>
+          </g>
+
+          <!-- Глаза (счастливые ^ ^) -->
+          <g class="eyes-happy">
+            <path d="M77 100 Q88 88 99 100" fill="none" stroke="#4a2c2a" stroke-width="4" stroke-linecap="round"/>
+            <path d="M121 100 Q132 88 143 100" fill="none" stroke="#4a2c2a" stroke-width="4" stroke-linecap="round"/>
+          </g>
+
+          <!-- Глаза (сонные/закрытые) -->
+          <g class="eyes-sleepy">
+            <path d="M78 98 Q88 105 98 98" fill="none" stroke="#4a2c2a" stroke-width="3.6" stroke-linecap="round"/>
+            <path d="M122 98 Q132 105 142 98" fill="none" stroke="#4a2c2a" stroke-width="3.6" stroke-linecap="round"/>
+          </g>
+
+          <!-- Носик и улыбка -->
+          <circle cx="110" cy="108" r="2.2" fill="#8c5a4a"/>
+          <path d="M104 114 Q107 118 110 114 Q113 118 116 114" fill="none" stroke="#8c5a4a" stroke-width="2.2" stroke-linecap="round"/>
+
+          <!-- Передние ножки -->
+          <g class="leg-front-l" style="transform-origin: 88px 172px;">
+            <rect x="79" y="160" width="20" height="26" rx="9" fill="#f6b885"/>
+            <ellipse cx="89" cy="184" rx="10" ry="5" fill="#e5935c"/>
+          </g>
+          <g class="leg-front-r" style="transform-origin: 132px 172px;">
+            <rect x="123" y="160" width="20" height="26" rx="9" fill="#f6b885"/>
+            <ellipse cx="133" cy="184" rx="10" ry="5" fill="#e5935c"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+  </div>
+</div>
+
 <script>
+/* ================= ОВЕЧКА: АНИМАЦИЯ И ПОВЕДЕНИЕ ================= */
+const sheepActor = document.getElementById('sheepActor');
+const sheepDir = document.getElementById('sheepDir');
+let sheepX = 120;
+let sheepDirX = 1; // 1 вправо, -1 влево
+let sheepState = 'idle';
+let targetX = 120;
+let stateTimer = null;
+let moveRaf = null;
+
+function maxSheepX() {
+  return Math.max(20, window.innerWidth - 195);
+}
+
+function setSheepState(st, durationMs) {
+  sheepActor.classList.remove('state-walk', 'state-run', 'state-sit', 'state-lie', 'state-sleep', 'state-jump');
+  sheepState = st;
+  if (st !== 'idle') sheepActor.classList.add('state-' + st);
+
+  clearTimeout(stateTimer);
+  if (durationMs) {
+    stateTimer = setTimeout(() => {
+      nextRandomAction();
+    }, durationMs);
+  }
+}
+
+function nextRandomAction() {
+  const actions = [
+    () => {
+      targetX = 40 + Math.random() * (maxSheepX() - 40);
+      setSheepState('run', 1800 + Math.random() * 1000);
+    },
+    () => {
+      targetX = 40 + Math.random() * (maxSheepX() - 40);
+      setSheepState('walk', 2600 + Math.random() * 1200);
+    },
+    () => {
+      setSheepState('sit', 3200);
+    },
+    () => {
+      setSheepState('lie', 3600);
+    },
+    () => {
+      setSheepState('sleep', 4800);
+    },
+    () => {
+      setSheepState('jump', 750);
+    }
+  ];
+  const pick = actions[Math.floor(Math.random() * actions.length)];
+  pick();
+}
+
+function tickSheep() {
+  const dx = targetX - sheepX;
+  if ((sheepState === 'walk' || sheepState === 'run') && Math.abs(dx) > 4) {
+    const speed = sheepState === 'run' ? 5.2 : 2.1;
+    const step = Math.sign(dx) * Math.min(Math.abs(dx), speed);
+    sheepX += step;
+    if (step > 0 && sheepDirX !== 1) { sheepDirX = 1; sheepDir.style.transform = 'scaleX(1)'; }
+    if (step < 0 && sheepDirX !== -1) { sheepDirX = -1; sheepDir.style.transform = 'scaleX(-1)'; }
+    sheepActor.style.left = sheepX + 'px';
+  } else if ((sheepState === 'walk' || sheepState === 'run') && Math.abs(dx) <= 4) {
+    setSheepState('sit', 2500);
+  }
+  moveRaf = requestAnimationFrame(tickSheep);
+}
+
+function spawnHearts() {
+  const rect = sheepActor.getBoundingClientRect();
+  for (let i = 0; i < 5; i++) {
+    const h = document.createElement('div');
+    h.className = 'heart-pop';
+    h.textContent = ['💗', '✨', '💛', '🌸', '💜'][i % 5];
+    h.style.left = (rect.left + 30 + Math.random() * 110) + 'px';
+    h.style.top = (rect.top + 25 + Math.random() * 40) + 'px';
+    document.body.appendChild(h);
+    setTimeout(() => h.remove(), 950);
+  }
+}
+
+sheepActor.addEventListener('click', () => {
+  setSheepState('jump', 800);
+  spawnHearts();
+});
+
+window.addEventListener('resize', () => {
+  sheepX = Math.min(sheepX, maxSheepX());
+  targetX = Math.min(targetX, maxSheepX());
+  sheepActor.style.left = sheepX + 'px';
+});
+
+setSheepState('walk', 2600);
+targetX = 360;
+tickSheep();
+
+/* ================= ДАННЫЕ И АДМИНКА ================= */
 const DEFAULT_SUBJECTS = [
   "Английский язык (Трубецких М.А.)",
   "Английский язык (Лощинина Л.А.)",
@@ -295,14 +794,23 @@ async function searchStudent() {
     return;
   }
 
+  // Овечка бежит смотреть оценки
+  targetX = Math.min(maxSheepX(), Math.max(40, window.innerWidth * 0.5 - 85));
+  setSheepState('run', 1500);
+
   try {
     const r = await fetch('/api/student/' + encodeURIComponent(q));
     const data = await r.json();
     if (!r.ok) {
       err.textContent = data.detail || data.error || 'Ученик не найден.';
+      setSheepState('sit', 3000);
       return;
     }
     renderStudent(data);
+    setTimeout(() => {
+      setSheepState('jump', 900);
+      spawnHearts();
+    }, 250);
   } catch (e) {
     err.textContent = 'Ошибка соединения с сервером: ' + e.message;
   }
@@ -691,6 +1199,10 @@ def delete_student(surname):
         return jsonify({"ok": True})
     except Exception as e:
         return jsonify({"error": "db_error", "detail": str(e)}), 500
+
+
+if __name__ == "__main__":
+    app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 5000)))
 
 
 if __name__ == "__main__":
