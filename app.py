@@ -25,8 +25,7 @@ def make_subjects(eng_teacher, eng100, math100, rus100, lit100):
     if math100 is not None:
         rows.append(("Математика (Матвеева Н.В.)", math100, to5(math100), to_status(math100)))
     if rus100 is not None:
-        st = "НУСВ" if rus100 < 45 else "УСВ"
-        rows.append(("Русский язык (Захарова Н.Д.)", rus100, to5(rus100), st))
+        rows.append(("Русский язык (Захарова Н.Д.)", rus100, to5(rus100), to_status(rus100)))
     if lit100 is not None:
         rows.append(("Литературное чтение (Захарова Н.Д.)", lit100, to5(lit100), to_status(lit100)))
     rows.append(("Технология (труд) (Бабайлова Е.А.)", None, None, "УСВ"))
@@ -43,11 +42,11 @@ SEED_STUDENTS = {
     "Васильев Лука Алексеевич": make_subjects("Трубецких М.А.", 94, 85, 79, 96),
     "Васильева Мелания Константиновна": make_subjects("Лощинина Л.А.", 91, 58, 66, 88),
     "Волога Юна Дмитриевна": make_subjects("Лощинина Л.А.", 62, 77, 84, 96),
-    "Гарина Ева Константиновна": make_subjects("Трубецких М.А.", 60, 76, 93, 93),
-    "Гринев Алексей Николаевич": make_subjects("Трубецких М.А.", 53, 64, 51, 65),
-    "Дивиш Лаура Лукашевна": make_subjects("Трубецких М.А.", 61, 64, 79, 94),
+    "Гарина Ева Константиновна": make_subjects("Трубецких М.А.", 94, 76, 93, 93),
+    "Гринев Алексей Николаевич": make_subjects("Трубецких М.А.", 60, 64, 51, 65),
+    "Дивиш Лаура Лукашевна": make_subjects("Трубецких М.А.", 53, 64, 79, 94),
     "Душутин Михаил Юрьевич": make_subjects("Лощинина Л.А.", 84, 66, 50, 68),
-    "Иванов Тимур Максимович": make_subjects("Трубецких М.А.", 100, 72, 48, 78),
+    "Иванов Тимур Максимович": make_subjects("Трубецких М.А.", 61, 72, 48, 78),
     "Кельман Оливия Артемовна": make_subjects("Трубецких М.А.", 100, 99, 99, 96),
     "Ким Анастасия Дмитриевна": make_subjects("Трубецких М.А.", 98, 89, 72, 92),
     "Куркина Ева Андреевна": make_subjects("Лощинина Л.А.", 84, 79, 81, 93),
@@ -56,9 +55,9 @@ SEED_STUDENTS = {
     "Пронин Светослав Алексеевич": make_subjects("Лощинина Л.А.", 75, 88, 84, 92),
     "Сидорова Полина Александровна": make_subjects("Лощинина Л.А.", 75, 69, 69, 78),
     "Стрельчик Григорий Иванович": make_subjects("Лощинина Л.А.", 94, 85, 90, 72),
-    "Тарасов Мирон Алексеевич": make_subjects("Лощинина Л.А.", 83, 45, 69, 71),
-    "Трушин Никита Антонович": make_subjects("Лощинина Л.А.", 92, 78, 79, 90),
-    "Украинская Варвара Денисовна": make_subjects("Трубецких М.А.", 63, 61, 70, 82),
+    "Тарасов Мирон Алексеевич": make_subjects("Лощинина Л.А.", 83, 45, 69, 90),
+    "Трушин Никита Антонович": make_subjects("Лощинина Л.А.", 92, 78, 79, 82),
+    "Украинская Варвара Денисовна": make_subjects("Трубецких М.А.", 63, 61, 70, 94),
     "Фирсова Глафира Викторовна": make_subjects("Трубецких М.А.", 92, 91, 96, 94),
     "Царненко Сергей Витальевич": [("Итоговый статус", None, None, "выбыл")],
     "Шевченко Татьяна Андреевна": make_subjects("Трубецких М.А.", 67, 67, 63, 76),
@@ -74,8 +73,6 @@ DEFAULT_SUBJECTS = [
     "Изобразительное искусство (Бабайлова Е.А.)",
     "Музыка (Баталова Я.Р.)",
 ]
-
-DB_SEEDED = False
 
 def build_db_urls():
     url = os.environ.get("DATABASE_URL", "").strip()
@@ -102,8 +99,7 @@ def get_conn():
             errs.append(str(e))
     raise RuntimeError("Нет подключения к Supabase. " + " | ".join(errs))
 
-def ensure_db(force_seed=False):
-    global DB_SEEDED
+def ensure_db():
     conn = get_conn()
     cur = conn.cursor()
     cur.execute("""
@@ -119,22 +115,30 @@ def ensure_db(force_seed=False):
             UNIQUE(student, year, quarter, subject)
         )
     """)
-    if not DB_SEEDED or force_seed:
+    cur.execute("""
+        CREATE TABLE IF NOT EXISTS app_meta (
+            key TEXT PRIMARY KEY,
+            value TEXT
+        )
+    """)
+    cur.execute("SELECT value FROM app_meta WHERE key = 'seed_v3'")
+    seeded = cur.fetchone()
+    if not seeded:
         for student, rows in SEED_STUDENTS.items():
             for subj, g100, g5, st in rows:
                 cur.execute("""
                     INSERT INTO student_grades_v2
                     (student, year, quarter, subject, grade100, grade5, status)
                     VALUES (%s, 1, 2, %s, %s, %s, %s)
-                    ON CONFLICT (student, year, quarter, subject) DO NOTHING
+                    ON CONFLICT (student, year, quarter, subject) DO UPDATE SET
+                        grade100 = EXCLUDED.grade100,
+                        grade5 = EXCLUDED.grade5,
+                        status = EXCLUDED.status
                 """, (student, subj, g100, g5, st))
-        DB_SEEDED = True
+        cur.execute("INSERT INTO app_meta (key, value) VALUES ('seed_v3', '1') ON CONFLICT DO NOTHING")
     conn.commit()
     cur.close()
     conn.close()
-
-def require_db():
-    ensure_db()
 
 HTML_PAGE = r"""<!DOCTYPE html>
 <html lang="ru">
@@ -553,7 +557,7 @@ def health():
 @app.route("/api/students", methods=["GET"])
 def list_students():
     try:
-        require_db()
+        ensure_db()
         conn = get_conn(); cur = conn.cursor()
         cur.execute("SELECT DISTINCT student FROM student_grades_v2 ORDER BY student")
         names = [r[0] for r in cur.fetchall()]
@@ -565,9 +569,15 @@ def list_students():
 @app.route("/api/student/<path:surname>", methods=["GET"])
 def get_student(surname):
     try:
-        require_db()
+        ensure_db()
         conn = get_conn(); cur = conn.cursor()
-        cur.execute("SELECT DISTINCT student FROM student_grades_v2 WHERE LOWER(student) LIKE LOWER(%s) ORDER BY LENGTH(student) LIMIT 1", (f"%{surname}%",))
+        cur.execute("""
+            SELECT student FROM student_grades_v2
+            WHERE LOWER(student) LIKE LOWER(%s)
+            GROUP BY student
+            ORDER BY LENGTH(student)
+            LIMIT 1
+        """, (f"%{surname}%",))
         row = cur.fetchone()
         if not row:
             cur.close(); conn.close()
@@ -593,7 +603,7 @@ def get_student(surname):
 @app.route("/api/student", methods=["POST"])
 def save_student():
     try:
-        require_db()
+        ensure_db()
         data = request.get_json() or {}
         student = (data.get("student") or "").strip()
         if not student:
@@ -637,18 +647,13 @@ def save_student():
 @app.route("/api/student/<path:surname>", methods=["DELETE"])
 def delete_student(surname):
     try:
-        require_db()
+        ensure_db()
         conn = get_conn(); cur = conn.cursor()
         cur.execute("DELETE FROM student_grades_v2 WHERE LOWER(student) = LOWER(%s)", (surname,))
         conn.commit(); cur.close(); conn.close()
         return jsonify({"ok": True})
     except Exception as e:
         return jsonify({"error": "db_error", "detail": str(e)}), 500
-
-try:
-    ensure_db()
-except Exception as e:
-    print("DB init error on start:", e)
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 5000)))
